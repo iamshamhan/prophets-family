@@ -2,14 +2,15 @@
 import Link from 'next/link'
 import { type PerspectiveCamera, Vector3 } from 'three'
 import { people, personById } from '@/data/people'
-import { positions } from '@/lib/layout'
+import { nearestStop, positions, stops } from '@/lib/layout'
 import { useSky } from '@/state/sky'
+import { Opening } from '../ui/Opening'
 import { links } from './links'
 
 /** How far away a name can still be read, by kind of star. */
 const SIGHT = { prophet: 44, family: 25, forefather: 25 }
 
-type Spot = { at: Vector3; sight: number; rank: number; el: HTMLElement | null; w: number; h: number; id?: string; mark: boolean }
+type Spot = { at: Vector3; sight: number; rank: number; el: HTMLElement | null; w: number; h: number; id?: string; mark: boolean; shown?: boolean; style?: string }
 const spots = new Map<string, Spot>()
 
 people.forEach(p => spots.set(p.id, {
@@ -27,6 +28,7 @@ const v = new Vector3()
 const attach = (id: string) => (el: HTMLElement | null) => {
   const spot = spots.get(id)!
   spot.el = el
+  spot.style = undefined
   spot.w = el?.offsetWidth ?? 0
   spot.h = el?.offsetHeight ?? 0
 }
@@ -52,9 +54,10 @@ const controls = (w: number, h: number): Box[] =>
 export function placeLabels(camera: PerspectiveCamera, width: number, height: number) {
   const { focused, litPath } = useSky.getState()
   const narrow = width < 700 ? 2 : 1
-  const taken: Box[] = controls(width, height)
+  const fixed: Box[] = controls(width, height)
+  const taken: Box[] = []
   // The "Path of" chip stands above the dock on upright phones.
-  if (litPath.length && width <= 700) taken.push([width / 2 - 130, height - 136, width / 2 + 130, height - 80])
+  if (litPath.length && width <= 700) fixed.push([width / 2 - 130, height - 136, width / 2 + 130, height - 80])
   for (const s of ordered) {
     if (!s.el) continue
     v.copy(s.at).applyMatrix4(camera.matrixWorldInverse)
@@ -68,13 +71,24 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     const left = x > 0 && x < width ? Math.min(width - s.w - EDGE, Math.max(EDGE, x - s.w / 2)) : x - s.w / 2
     const box: Box = [left, top, left + s.w, top + s.h]
     const seen = depth > 1 && depth < s.sight * narrow && box[0] >= 0 && box[2] <= width && box[3] > 0 && top < height
-    const clash = seen && taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])
+    const hits = (slack: number) => (b: Box) =>
+      box[0] + slack < b[2] && box[2] - slack > b[0] && box[1] + slack < b[3] && box[3] - slack > b[1]
+    // A name already showing may touch its neighbour a little, so names don't flicker while moving.
+    const clash = seen && (fixed.some(hits(0)) || taken.some(hits(s.shown ? 5 : 0)))
     const show = seen && (!clash || s.id === focused)
-    if (show) {
-      taken.push(box)
-      s.el.style.transform = `translate3d(${box[0].toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-      s.el.style.opacity = String(Math.min(1, (1 - depth / (s.sight * narrow)) * 4).toFixed(2))
-    }
+    if (show) taken.push(box)
+    // Off screen and already hidden: nothing to draw.
+    if (!show && !s.shown && !seen) continue
+    s.shown = show
+    const transform = `translate3d(${box[0].toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+    const opacity = show ? Math.min(1, (1 - depth / (s.sight * narrow)) * 4).toFixed(1) : '0'
+    const star = `${(x - box[0]).toFixed(0)}px`
+    const style = `${transform} ${opacity} ${star}`
+    if (style === s.style) continue
+    s.style = style
+    s.el.style.transform = transform
+    s.el.style.opacity = opacity
+    s.el.style.setProperty('--star', star)
     s.el.style.visibility = show ? 'visible' : 'hidden'
   }
 }
@@ -88,17 +102,19 @@ export function Labels() {
   const litPath = useSky(s => s.litPath)
   const focused = useSky(s => s.focused)
   const showNote = useSky(s => s.showNote)
+  const near = useSky(s => stops[nearestStop(s.t)].id)
   return (
     <div className="labels">
       {people.map(person => (
         <Link
           key={person.id} ref={attach(person.id)} href={`/p/${person.id}/`} prefetch={false} scroll={false} draggable={false}
           className={`label label-${person.kind}${person.id === 'muhammad' ? ' label-last' : ''}`}
-          data-star={person.id} data-lit={litPath.includes(person.id) || undefined} data-open={focused === person.id || undefined}
+          data-star={person.id} data-lit={litPath.includes(person.id) || undefined} data-near={near === person.id || undefined} data-open={focused === person.id || undefined}
           aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}`}
         >
           {person.kind === 'prophet' && <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>}
           <span>{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
+          <Opening />
         </Link>
       ))}
       {notes.map(l => (

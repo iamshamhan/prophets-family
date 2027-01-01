@@ -3,10 +3,10 @@ import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { qualityFor } from '@/lib/quality'
+import { lighter, qualityFor } from '@/lib/quality'
 import { useSky } from '@/state/sky'
 import { Backdrop } from './Backdrop'
-import { CameraRig, fling } from './CameraRig'
+import { CameraRig, fling, travelPerPixel } from './CameraRig'
 import { Labels } from './Labels'
 import { Lines } from './Lines'
 import { Stars } from './Stars'
@@ -35,13 +35,19 @@ function useAddress() {
   }), [router])
 }
 
+/** How far a finger may wander and still be a tap. */
+const SLOP = { mouse: 6, touch: 12 }
+
 function useInput(root: React.RefObject<HTMLDivElement | null>) {
+  const router = useRouter()
   useEffect(() => {
     const el = root.current!
     const pointers = new Map<string, { x: number; y: number }>()
-    let moved = 0
+    let start = { x: 0, y: 0 }
+    let dragged = false
+    let axis: 'x' | 'y' | null = null
     let pinch = 0
-    let lastMove = 0
+    let trail: { at: number; y: number }[] = []
 
     const wheel = (e: WheelEvent) => {
       e.preventDefault()
@@ -58,45 +64,72 @@ function useInput(root: React.RefObject<HTMLDivElement | null>) {
       if (e.button !== 0) return
       pointers.set(String(e.pointerId), { x: e.clientX, y: e.clientY })
       fling.speed = 0
-      if (pointers.size === 1) moved = 0
-      if (pointers.size === 2) pinch = spread()
+      fling.held = e.pointerType !== 'mouse'
+      if (fling.held) fling.home = false
+      axis = null
+      trail = []
+      if (pointers.size === 1) { dragged = false; start = { x: e.clientX, y: e.clientY } }
+      if (pointers.size === 2) { dragged = true; pinch = spread() }
+      // Start fetching the story under the finger before it lifts.
+      const href = (e.target as Element).closest?.('a[href]')?.getAttribute('href')
+      if (href) router.prefetch(href)
     }
     const move = (e: PointerEvent) => {
       const last = pointers.get(String(e.pointerId))
       if (!last) return
+      const touch = e.pointerType !== 'mouse'
+      if (!dragged) {
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < SLOP[touch ? 'touch' : 'mouse']) return
+        // Begin from here, so passing the limit doesn't make the sky jump.
+        dragged = true
+        axis = Math.abs(e.clientX - start.x) > Math.abs(e.clientY - start.y) * 1.3 ? 'x' : 'y'
+        pointers.set(String(e.pointerId), { x: e.clientX, y: e.clientY })
+        return
+      }
       const dx = e.clientX - last.x
       const dy = e.clientY - last.y
       pointers.set(String(e.pointerId), { x: e.clientX, y: e.clientY })
-      moved += Math.abs(dx) + Math.abs(dy)
-      if (moved < 6) return
       const s = useSky.getState()
       if (pointers.size === 2) {
         const now = spread()
         s.zoomBy((now - pinch) * 0.004)
         pinch = now
-      } else if (e.pointerType === 'mouse') {
+      } else if (!touch) {
         s.lookBy(-dx * 0.004, dy * 0.003)
+      } else if (axis === 'x') {
+        // One swipe does one thing: a slightly slanted swipe must not also turn the view.
+        s.lookBy(-dx * 0.0025, 0)
       } else {
-        if (Math.abs(dx) > Math.abs(dy)) s.lookBy(-dx * 0.005, 0)
-        else {
-          const now = performance.now()
-          s.travel(-dy * 0.00032)
-          fling.speed = (-dy * 0.00032 * 1000) / Math.max(8, now - lastMove)
-          lastMove = now
-        }
+        s.travel(-dy * travelPerPixel(el.clientWidth, el.clientHeight))
+        const at = performance.now()
+        trail = [...trail.filter(p => at - p.at < 100), { at, y: e.clientY }]
       }
     }
     const up = (e: PointerEvent) => {
-      pointers.delete(String(e.pointerId))
-      if (performance.now() - lastMove > 80) fling.speed = 0
-      fling.speed = Math.max(-0.35, Math.min(0.35, fling.speed))
+      if (!pointers.delete(String(e.pointerId))) return
+      axis = null
+      if (pointers.size) { trail = []; return }
+      fling.held = false
+      if (e.pointerType === 'mouse') return
+      fling.home = true
+      // Glide on at the finger's speed over its last moments, unless it stopped first.
+      const now = performance.now()
+      const recent = trail.filter(p => now - p.at < 100)
+      const first = recent[0]
+      const last = recent[recent.length - 1]
+      if (e.type === 'pointerup' && first && now - last.at < 60 && last.at - first.at > 8) {
+        const speed = (-(last.y - first.y) * travelPerPixel(el.clientWidth, el.clientHeight) * 1000) / (last.at - first.at)
+        fling.speed = Math.max(-0.5, Math.min(0.5, speed))
+      }
     }
     // A drag that ends on a name is not a click on it.
     const click = (e: MouseEvent) => {
       // detail is 0 for a keyboard or screen-reader press, which is never a drag.
-      if (moved >= 6 && e.detail > 0) { e.preventDefault(); e.stopPropagation() }
-      moved = 0
+      if (dragged && e.detail > 0) { e.preventDefault(); e.stopPropagation() }
+      dragged = false
     }
+    // Safari would zoom the whole page instead of the sky.
+    const gesture = (e: Event) => e.preventDefault()
     const keys = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, .panel, dialog') || e.altKey || e.ctrlKey || e.metaKey) return
       const s = useSky.getState()
@@ -111,6 +144,7 @@ function useInput(root: React.RefObject<HTMLDivElement | null>) {
 
     el.addEventListener('wheel', wheel, { passive: false })
     el.addEventListener('pointerdown', down)
+    el.addEventListener('gesturestart', gesture)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
@@ -119,21 +153,31 @@ function useInput(root: React.RefObject<HTMLDivElement | null>) {
     return () => {
       el.removeEventListener('wheel', wheel)
       el.removeEventListener('pointerdown', down)
+      el.removeEventListener('gesturestart', gesture)
+      fling.held = fling.home = false
+      fling.speed = 0
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
       el.removeEventListener('click', click, true)
       window.removeEventListener('keydown', keys)
     }
-  }, [root])
+  }, [root, router])
 }
 
-export default function Sky({ onLost }: { onLost: () => void }) {
+export default function Sky({ onLost, covered }: { onLost: () => void; covered: boolean }) {
   const root = useRef<HTMLDivElement>(null)
   const [quality, setQuality] = useState(() => qualityFor({
-    width: window.innerWidth, cores: navigator.hardwareConcurrency || 4,
+    width: window.innerWidth, height: window.innerHeight, cores: navigator.hardwareConcurrency || 4,
     memory: (navigator as { deviceMemory?: number }).deviceMemory,
   }))
+  // Rest while a phone's story covers the sky, so the story scrolls smoothly and the battery lasts.
+  const [resting, setResting] = useState(covered)
+  useEffect(() => {
+    if (!covered) return setResting(false)
+    const wait = setTimeout(() => { setResting(true); useSky.getState().land() }, 400)
+    return () => clearTimeout(wait)
+  }, [covered])
   useAddress()
   useInput(root)
 
@@ -161,8 +205,9 @@ export default function Sky({ onLost }: { onLost: () => void }) {
     <div className="sky" ref={root} data-testid="sky">
       <div className="sky-canvas" aria-hidden="true">
         <Canvas
+          frameloop={resting ? 'never' : 'always'}
           dpr={[1, quality.maxPixelRatio]} camera={{ fov: 50, near: 0.1, far: 220, position: [0, 1, 17] }}
-          gl={{ antialias: quality.glow, powerPreference: 'high-performance' }}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
           onCreated={({ gl, scene }) => {
             gl.setClearColor(NIGHT)
             scene.matrixAutoUpdate = false
@@ -174,11 +219,11 @@ export default function Sky({ onLost }: { onLost: () => void }) {
           }}
         >
           <PerformanceMonitor
-            ms={500} iterations={6} bounds={() => [30, 1000]}
-            onDecline={() => setQuality({ stars: 900, maxPixelRatio: 1, glow: false })}
+            ms={500} iterations={6} bounds={() => [24, 1000]} // a phone saving power runs at 30
+            onDecline={() => setQuality(lighter)}
           />
           <Backdrop stars={quality.stars} glow={quality.glow} />
-          <Lines />
+          <Lines bold={quality.glow === 'baked'} />
           <Stars />
           <CameraRig />
         </Canvas>

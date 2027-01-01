@@ -1,15 +1,14 @@
 'use client'
 import Link from 'next/link'
-import { people } from '@/data/people'
-import { tFor } from '@/lib/layout'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { personById } from '@/data/people'
+import { nearestStop, stops } from '@/lib/layout'
 import { fullName } from '@/lib/words'
 import { useSky } from '@/state/sky'
+import { Opening } from './Opening'
 
-const stops = people.filter(p => p.kind === 'prophet').map(p => ({ p, t: tFor(p.id) }))
-
-/** Index of the prophet nearest to the view. */
-export const nearestStop = (t: number) =>
-  stops.reduce((best, stop, i) => (Math.abs(stop.t - t) < Math.abs(stops[best].t - t) ? i : best), 0)
+const personAt = (i: number) => (stops[i] ? personById.get(stops[i].id)! : undefined)
 
 const Arrow = ({ up }: { up?: boolean }) => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -21,17 +20,26 @@ const Arrow = ({ up }: { up?: boolean }) => (
 export function Dock() {
   const i = useSky(s => nearestStop(s.t))
   const moveTo = useSky(s => s.moveTo)
-  const { p } = stops[i]
-  const before = stops[i - 1]?.p
-  const after = stops[i + 1]?.p
+  const router = useRouter()
+  const p = personAt(i)!
+  const before = personAt(i - 1)
+  const after = personAt(i + 1)
+
+  // Fetch the story of whoever the visitor stops at, so it opens at once.
+  useEffect(() => {
+    const wait = setTimeout(() => router.prefetch(`/p/${p.id}/`), 500)
+    return () => clearTimeout(wait)
+  }, [router, p.id])
+
   return (
     <nav className="dock" aria-label="Move between prophets">
-      <button type="button" disabled={!before} onClick={() => moveTo(before.id)} aria-label={before ? `Previous: ${fullName(before)}` : 'Previous'}><Arrow up /></button>
+      <button type="button" disabled={!before} onClick={() => moveTo(before!.id)} aria-label={before ? `Previous: ${fullName(before)}` : 'Previous'}><Arrow up /></button>
       <Link href={`/p/${p.id}/`} scroll={false} prefetch={false}>
         <strong>{fullName(p)}</strong>
-        <small>{i + 1} of {stops.length}. Open story</small>
+        <small>{i + 1} of {stops.length}. <span>Open story</span></small>
+        <Opening />
       </Link>
-      <button type="button" disabled={!after} onClick={() => moveTo(after.id)} aria-label={after ? `Next: ${fullName(after)}` : 'Next'}><Arrow /></button>
+      <button type="button" disabled={!after} onClick={() => moveTo(after!.id)} aria-label={after ? `Next: ${fullName(after)}` : 'Next'}><Arrow /></button>
     </nav>
   )
 }

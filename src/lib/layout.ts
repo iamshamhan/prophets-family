@@ -1,4 +1,3 @@
-import { CatmullRomCurve3, Vector3 } from 'three'
 import { people } from '@/data/people'
 
 export type Vec3 = [number, number, number]
@@ -66,18 +65,23 @@ export const positions: Record<string, Vec3> = placed
 const TOP = placed.adam[1]
 const BOTTOM = placed.muhammad[1]
 const STEPS = 12
-const curve = new CatmullRomCurve3(
-  Array.from({ length: STEPS + 1 }, (_, i) => {
-    const k = i / STEPS
-    const sway = Math.sin(k * Math.PI) // no sway at either end
-    return new Vector3(Math.sin(k * 9) * 0.9 * sway, TOP + (BOTTOM - TOP) * k, Math.cos(k * 7) * 1.2 * sway)
-  }),
-)
+const stop = (i: number): Vec3 => {
+  const k = i / STEPS
+  const sway = Math.sin(Math.min(1, Math.max(0, k)) * Math.PI) // no sway at either end
+  return [Math.sin(k * 9) * 0.9 * sway, TOP + (BOTTOM - TOP) * k, Math.cos(k * 7) * 1.2 * sway]
+}
+const bends = Array.from({ length: STEPS + 3 }, (_, i) => stop(i - 1))
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 
 export function travelPoint(t: number): Vec3 {
-  return curve.getPoint(clamp01(t)).toArray() as Vec3
+  // A Catmull-Rom curve by hand: three.js is large, and the page should be usable before it arrives.
+  const at = clamp01(t) * STEPS
+  const i = Math.min(STEPS - 1, Math.floor(at))
+  const u = at - i
+  const [a, b, c, d] = bends.slice(i, i + 4)
+  return [0, 1, 2].map(n =>
+    b[n] + 0.5 * u * (c[n] - a[n] + u * (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n] + u * (3 * (b[n] - c[n]) + d[n] - a[n])))) as Vec3
 }
 
 const SAMPLES = Array.from({ length: 801 }, (_, i) => travelPoint(i / 800))
@@ -91,3 +95,10 @@ export function tFor(id: string): number {
   })
   return best / 800
 }
+
+/** The 25 prophets in order, with their place on the path. */
+export const stops = people.filter(p => p.kind === 'prophet').map(p => ({ id: p.id, t: tFor(p.id) }))
+
+/** Index of the prophet nearest to this point on the path. */
+export const nearestStop = (t: number) =>
+  stops.reduce((best, stop, i) => (Math.abs(stop.t - t) < Math.abs(stops[best].t - t) ? i : best), 0)

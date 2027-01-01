@@ -10,7 +10,14 @@ const TOP = positions.adam[1]
 const DEPTH = TOP - positions.muhammad[1]
 const PANEL = 480 // keep in step with .panel in globals.css
 
-export const fling = { speed: 0 }
+/** `held`: a finger is on the sky. `home`: after a sideways swipe, turn back to face the path. */
+export const fling = { speed: 0, held: false, home: false }
+
+const HALF_TAN = Math.tan((50 * Math.PI) / 360) // the camera's field of view, set in Sky.tsx
+// Narrow screens stand further back, so both branches fit.
+const standOff = (aspect: number) => Math.min(42, Math.max(17, 8.4 / (HALF_TAN * aspect)))
+/** How far along the path one pixel of swipe goes, so that stars stay under the finger. */
+export const travelPerPixel = (width: number, height: number) => (2 * HALF_TAN * standOff(width / height)) / height / DEPTH
 
 const aim = new Vector3()
 const star = new Vector3()
@@ -31,9 +38,16 @@ export function CameraRig() {
     const aspect = size.width / size.height
     const halfTan = Math.tan((camera.fov * Math.PI) / 360)
 
-    if (fling.speed) {
+    if (fling.home && !fling.held) {
+      const { yaw, pitch } = s.look
+      const keep = Math.exp(-5 * dt)
+      const done = s.focused || Math.abs(yaw) + Math.abs(pitch) < 0.004
+      if (done) fling.home = false
+      if (!s.focused) useSky.setState({ look: done ? { yaw: 0, pitch: 0 } : { yaw: yaw * keep, pitch: pitch * keep } })
+    }
+    if (fling.speed && !fling.held) {
       if (!s.focused) s.travel(fling.speed * dt)
-      fling.speed *= Math.exp(-3.2 * dt)
+      fling.speed *= Math.exp(-2.6 * dt)
       if (Math.abs(fling.speed) < 0.002 || s.focused) fling.speed = 0
     }
 
@@ -47,8 +61,7 @@ export function CameraRig() {
       aim.set(...travelPoint(s.t))
       const near = s.zoom > 0 && starNear(s.t)
       if (near) aim.lerp(star.set(...positions[near]), s.zoom)
-      // Narrow screens stand further back, so both branches fit.
-      const base = Math.min(42, Math.max(17, 8.4 / (halfTan * aspect)))
+      const base = standOff(aspect)
       distance = base + (4.5 - base) * s.zoom
     }
 
@@ -59,7 +72,7 @@ export function CameraRig() {
     if (shift) aim.addScaledVector(right.set(Math.cos(yaw), 0, -Math.sin(yaw)), shift)
     wanted.add(aim)
 
-    const k = start.current || s.reducedMotion ? 1 : 1 - Math.exp(-(s.flying ? 2.8 : 5) * dt)
+    const k = start.current || s.reducedMotion ? 1 : 1 - Math.exp(-(s.flying ? 2.8 : fling.held || fling.speed ? 30 : 5) * dt)
     start.current = false
     camera.position.lerp(wanted, k)
     lookingAt.lerp(aim, k)
