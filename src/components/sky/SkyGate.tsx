@@ -2,13 +2,17 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { visit } from '@/lib/visit'
 import { useSky } from '@/state/sky'
 import { Controls } from '../ui/Controls'
 import { FamilyList } from '../ui/FamilyList'
 
-const Sky = dynamic(() => import('./Sky'), { ssr: false })
+const Sky = dynamic(() => import('./Sky'), { ssr: false, loading: Loading })
+
+function Loading() {
+  return <p className="loading"><i className="opening" aria-hidden="true" />Lighting the stars</p>
+}
 
 const canDraw = () => {
   try {
@@ -37,6 +41,28 @@ export function SkyGate() {
   const narrow = useSyncExternalStore(onNarrow, () => matchMedia(NARROW).matches, () => false)
   const [state, setState] = useState<'checking' | 'sky' | 'unsupported' | 'lost'>('checking')
 
+  // Opened straight to a story on a phone, let the story settle before loading the sky behind it.
+  const [wait, setWait] = useState(true)
+  useEffect(() => {
+    if (!wait) return
+    if (!(story && narrow)) return setWait(false)
+    const id = setTimeout(() => setWait(false), 1500)
+    return () => clearTimeout(id)
+  }, [wait, story, narrow])
+
+  // Phones often drop the graphics of a page in the background. Come back quietly.
+  const shownAt = useRef(0)
+  useEffect(() => {
+    const seen = () => { if (!document.hidden) shownAt.current = Date.now() }
+    document.addEventListener('visibilitychange', seen)
+    return () => document.removeEventListener('visibilitychange', seen)
+  }, [])
+  const [round, setRound] = useState(0)
+  const lost = () => {
+    if (document.hidden || Date.now() - shownAt.current < 3000) setRound(n => n + 1)
+    else setState('lost')
+  }
+
   useEffect(() => {
     setState(canDraw() ? 'sky' : 'unsupported')
     setTimeout(() => { visit.started = true }, 0)
@@ -55,7 +81,9 @@ export function SkyGate() {
         {skip}
         {/* A phone's story covers the sky, so nothing behind it should take focus. */}
         <div className="sky-slot" inert={story && narrow}>
-          {state === 'sky' && <><Sky onLost={() => setState('lost')} /><Controls /></>}
+          {state === 'sky' && !wait ? <Sky key={round} onLost={lost} covered={story && narrow} /> : home && <Loading />}
+          {/* The header and title are in the page itself, so they show before any script runs. */}
+          {(home || state === 'sky') && <Controls />}
         </div>
       </>
     )

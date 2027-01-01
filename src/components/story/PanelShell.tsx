@@ -5,7 +5,15 @@ import { useEffect, useRef } from 'react'
 import { visit } from '@/lib/visit'
 import { useSky } from '@/state/sky'
 
-export function PanelShell({ id, children }: { id: string; children: React.ReactNode }) {
+type Step = { id: string; name: string }
+
+const Chevron = ({ back }: { back?: boolean }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path d={back ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+export function PanelShell({ id, previous, next, children }: { id: string; previous?: Step; next?: Step; children: React.ReactNode }) {
   const router = useRouter()
   const panel = useRef<HTMLElement>(null)
   const back = useSky(s => s.listMode) ? '/list/' : '/'
@@ -33,7 +41,13 @@ export function PanelShell({ id, children }: { id: string; children: React.React
   return (
     <main>
       <article className="panel" id="story" ref={panel} tabIndex={-1} aria-labelledby="who">
-        <div className="bar"><Link href={back} className="close" scroll={back !== '/'}>Close</Link></div>
+        <div className="bar">
+          <div className="turn">
+            {previous && <Link href={`/p/${previous.id}/`} replace scroll={false} aria-label={`Earlier: ${previous.name}`}><Chevron back /></Link>}
+            {next && <Link href={`/p/${next.id}/`} replace scroll={false} aria-label={`Later: ${next.name}`}><Chevron /></Link>}
+          </div>
+          <Link href={back} className="close" scroll={back !== '/'}>Close</Link>
+        </div>
         {children}
       </article>
     </main>

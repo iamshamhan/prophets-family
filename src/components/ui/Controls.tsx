@@ -45,7 +45,8 @@ export function Controls() {
       <TimeRail />
       {home && <div className={`intro${atStart ? '' : ' gone'}`} inert={!atStart}>
         <h1>From Adam <small>(AS)</small> to Muhammad <small>ﷺ</small></h1>
-        <p>Scroll to travel down through time. Choose a star to open its story.</p>
+        <p className="by-mouse">Scroll to travel down through time. Choose a star to open its story.</p>
+        <p className="by-touch">Swipe up to travel down through time. Tap a star to open its story.</p>
       </div>}
       <div className="tools">
         {lit && (

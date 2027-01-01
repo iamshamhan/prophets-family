@@ -35,7 +35,7 @@ export function SearchBox() {
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); done() } }}
     >
       <input
-        type="search" value={query} placeholder="Find a name" aria-label="Find a name" autoComplete="off" enterKeyHint="go"
+        type="search" value={query} placeholder="Find a name" aria-label="Find a name" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
         onChange={e => { setQuery(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)}
       />
       {open && query.trim() && (
@@ -55,6 +55,7 @@ export function SearchBox() {
           ) : <p role="status">No one here by that name. Try another spelling.</p>}
         </div>
       )}
+      {open && <button type="button" className="search-close" aria-label="Close search" onClick={done}>×</button>}
     </form>
   )
 }

@@ -52,7 +52,10 @@ export function StoryPanel({ person: p }: { person: Person }) {
   const unique = [...new Map(sources.map(s => [s.ref, s])).values()]
 
   return (
-    <PanelShell id={p.id} key={p.id}>
+    <PanelShell
+      id={p.id} key={p.id}
+      previous={previous ? { id: previous, name: nameOf(previous) } : undefined} next={next ? { id: next, name: nameOf(next) } : undefined}
+    >
       <header>
         <p className="name-ar" lang="ar" dir="rtl">{p.arabic}</p>
         <h1 id="who">{fullName(p)}</h1>
