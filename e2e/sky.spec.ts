@@ -38,7 +38,8 @@ test('search finds other spellings and opens the star', async ({ page }) => {
   await expect(sky(page)).toHaveAttribute('data-focused', 'musa')
 })
 
-test('the rail names all 25 prophets and opens them', async ({ page }) => {
+test('the rail names all 25 prophets and opens them', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones have the dock')
   await ready(page)
   const marks = page.getByRole('navigation', { name: 'Prophets in order' }).getByRole('link')
   await expect(marks).toHaveCount(25)

@@ -38,6 +38,7 @@ type View = {
 
 type Actions = {
   travel(dt: number): void
+  moveTo(id: string): void
   lookBy(yaw: number, pitch: number): void
   zoomBy(d: number): void
   focus(id: string, how?: { direct?: boolean }): void
@@ -67,6 +68,11 @@ export const useSky = create<View & Actions>((set, get) => {
       interrupt()
       if (get().focused) return
       set({ t: clamp(get().t + dt, 0, 1) })
+    },
+    moveTo(id) {
+      interrupt()
+      if (get().focused) return
+      set({ t: tFor(id), look: { yaw: 0, pitch: 0 }, zoom: 0, lineNote: null })
     },
     lookBy(yaw, pitch) {
       interrupt()

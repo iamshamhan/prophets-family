@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { nameOf } from '@/lib/words'
 import { useSky } from '@/state/sky'
+import { Dock } from './Dock'
 import { SearchBox } from './SearchBox'
 import { TimeRail } from './TimeRail'
 
@@ -56,6 +57,7 @@ export function Controls() {
           <button type="button" aria-label="Move further away" onClick={() => zoomBy(-0.2)}>−</button>
         </div>
       </div>
+      <Dock />
       <LineNote />
     </>
   )

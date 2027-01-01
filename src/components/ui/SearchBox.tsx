@@ -24,7 +24,7 @@ export function SearchBox() {
 
   return (
     <form
-      ref={box} className="search" role="search"
+      ref={box} className={`search${open ? ' open' : ''}`} role="search"
       onSubmit={e => {
         e.preventDefault()
         if (!results[0]) return

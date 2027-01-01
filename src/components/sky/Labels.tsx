@@ -31,15 +31,30 @@ const attach = (id: string) => (el: HTMLElement | null) => {
   spot.h = el?.offsetHeight ?? 0
 }
 
+const measure = () => ordered.forEach(s => s.el && ([s.w, s.h] = [s.el.offsetWidth, s.el.offsetHeight]))
 if (typeof document !== 'undefined') {
-  document.fonts?.ready.then(() => ordered.forEach(s => s.el && ([s.w, s.h] = [s.el.offsetWidth, s.el.offsetHeight])))
+  document.fonts?.ready.then(measure)
+  window.addEventListener('resize', () => requestAnimationFrame(measure))
 }
+
+type Box = [left: number, top: number, right: number, bottom: number]
+const EDGE = 6
+
+/** Where the header and controls sit. Keep in step with globals.css. */
+const controls = (w: number, h: number): Box[] =>
+  h <= 520 && w > 700
+    ? [[0, 0, w, 60], [0, h - 80, 370, h], [w - 260, h - 80, w, h]]
+  : w <= 700
+    ? [[0, 0, w, 60], [w / 2 - Math.min(210, w / 2), h - 80, w / 2 + Math.min(210, w / 2), h]]
+    : [[0, 0, w, 76], [0, 84, 34, h], [w - 124, h - 76, w, h]]
 
 /** Puts each name under its star, hiding names that are far away or would overlap. */
 export function placeLabels(camera: PerspectiveCamera, width: number, height: number) {
-  const { focused } = useSky.getState()
-  const narrow = width < 700 ? 1.85 : 1
-  const taken: [number, number, number, number][] = []
+  const { focused, litPath } = useSky.getState()
+  const narrow = width < 700 ? 2 : 1
+  const taken: Box[] = controls(width, height)
+  // The "Path of" chip stands above the dock on upright phones.
+  if (litPath.length && width <= 700) taken.push([width / 2 - 130, height - 136, width / 2 + 130, height - 80])
   for (const s of ordered) {
     if (!s.el) continue
     v.copy(s.at).applyMatrix4(camera.matrixWorldInverse)
@@ -49,8 +64,10 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     const y = (-p.y * 0.5 + 0.5) * height
     // Names hang below the star; the button also covers the star itself (22px above centre).
     const top = s.mark ? y - s.h / 2 : y - 22
-    const box: [number, number, number, number] = [x - s.w / 2, top, x + s.w / 2, top + s.h]
-    const seen = depth > 1 && depth < s.sight * narrow && box[2] > 0 && box[0] < width && box[3] > 0 && top < height
+    // Near an edge, slide the name back in so that it is never cut off.
+    const left = x > 0 && x < width ? Math.min(width - s.w - EDGE, Math.max(EDGE, x - s.w / 2)) : x - s.w / 2
+    const box: Box = [left, top, left + s.w, top + s.h]
+    const seen = depth > 1 && depth < s.sight * narrow && box[0] >= 0 && box[2] <= width && box[3] > 0 && top < height
     const clash = seen && taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])
     const show = seen && (!clash || s.id === focused)
     if (show) {
@@ -61,6 +78,11 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     s.el.style.visibility = show ? 'visible' : 'hidden'
   }
 }
+
+// "Hafsah" is enough in the sky. Names shared by several people stay whole.
+const first = (name: string) => name.split(/ (?:bint|ibn) /)[0]
+const shared = new Set(people.map(q => first(q.name)).filter((n, i, all) => all.indexOf(n) !== i))
+const skyName = (person: { name: string }) => (shared.has(first(person.name)) ? person.name : first(person.name))
 
 export function Labels() {
   const litPath = useSky(s => s.litPath)
@@ -76,7 +98,7 @@ export function Labels() {
           aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}`}
         >
           {person.kind === 'prophet' && <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>}
-          <span>{person.name}{person.honorific && <small> {person.honorific}</small>}</span>
+          <span>{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
         </Link>
       ))}
       {notes.map(l => (

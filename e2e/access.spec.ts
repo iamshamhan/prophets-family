@@ -41,7 +41,8 @@ test('reduced motion opens a star without a flight', async ({ page }) => {
     w.flew = false
     new MutationObserver(() => { if ((el as HTMLElement).dataset.flying === 'true') w.flew = true }).observe(el, { attributes: true })
   })
-  await page.getByRole('link', { name: 'Isa (AS)' }).first().click()
+  await page.getByRole('searchbox').fill('Isa')
+  await page.keyboard.press('Enter')
   await expect(sky).toHaveAttribute('data-focused', 'isa')
   expect(await page.evaluate(() => (window as unknown as { flew: boolean }).flew)).toBe(false)
 })

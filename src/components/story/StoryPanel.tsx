@@ -11,7 +11,7 @@ import { PanelShell } from './PanelShell'
 import { VideoCard } from './VideoCard'
 
 const verses = verseFile.verses as Record<string, { arabic: string; translation: string; footnotes: string }>
-const KIND = { quran: 'Quran', hadith: 'Hadith', historical: 'Historical report' }
+const KIND = { quran: 'Quran', hadith: 'Hadith', historical: 'Historical reports' }
 
 const To = ({ id }: { id: string }) => <Link href={`/p/${id}/`} scroll={false} prefetch={false}>{nameOf(id)}</Link>
 const Names = ({ ids }: { ids: string[] }) => <>{ids.map((id, i) => <span key={id}>{i > 0 && ', '}<To id={id} /></span>)}</>
@@ -105,7 +105,18 @@ export function StoryPanel({ person: p }: { person: Person }) {
 
       <section>
         <h2>Sources</h2>
-        <ul className="sources">{unique.map(s => <li key={s.ref}><span>{KIND[s.kind]}</span> {sourceText(s)}</li>)}</ul>
+        <dl className="sources">
+          {(Object.keys(KIND) as Source['kind'][]).map(kind => {
+            const group = unique.filter(s => s.kind === kind)
+            if (!group.length) return null
+            return (
+              <div key={kind}>
+                <dt>{KIND[kind]}</dt>
+                <dd>{group.map(s => <span key={s.ref}>{sourceText(s).replace(/^Quran /, '')}</span>)}</dd>
+              </div>
+            )
+          })}
+        </dl>
       </section>
 
       {(previous || next) && (

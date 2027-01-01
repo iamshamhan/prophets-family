@@ -6,38 +6,38 @@ export type Vec3 = [number, number, number]
 // Set by hand: y falls with time. Ismail's line runs left, Ishaq's runs right.
 const placed: Record<string, Vec3> = {
   adam: [0, 0, 0],
-  hawwa: [3, 0.4, -1.5],
+  hawwa: [4.4, 0.6, -1.5],
   idris: [-3.4, -7, -3],
   nuh: [0.6, -14, 1],
   hud: [-4.4, -20, 2.5],
-  salih: [4.2, -24, -3],
-  sarah: [3.4, -31, -1.5],
-  hajar: [-3.4, -31, 1],
+  salih: [4.2, -24.5, -3],
+  sarah: [4.6, -30.5, -1.5],
+  hajar: [-4.6, -30.5, 1],
   ibrahim: [0, -32.5, 0],
-  lut: [4.8, -36.5, 3],
+  lut: [5, -37, 3],
 
   ismail: [-4.6, -41, 2],
-  ishaq: [4.6, -42, -2],
-  yaqub: [5.4, -48, 0.5],
-  yusuf: [2.4, -53.5, 3],
-  ayyub: [6.2, -57.5, -3.5],
-  shuayb: [1.6, -61.5, -1],
-  harun: [6.6, -66, -1.5],
-  musa: [3, -68, 2],
-  'dhul-kifl': [6.4, -73, -4],
-  dawud: [3.4, -78, 1.5],
-  sulayman: [5.6, -84, 3.5],
-  ilyas: [2, -89.5, -2],
-  'al-yasa': [6, -94.5, 1],
-  yunus: [2.4, -99.5, 4],
-  imran: [6.6, -103, -2.5],
-  zakariyya: [2.2, -107, -1],
-  maryam: [5.8, -109, 0.5],
-  yahya: [2.4, -113, 2],
-  isa: [5.4, -116.5, 1.5],
+  ishaq: [3.6, -43, -2],
+  yaqub: [5, -49, 0.5],
+  yusuf: [2, -54.5, 3],
+  ayyub: [5.4, -59.5, -3.5],
+  shuayb: [1.8, -64.5, -1],
+  harun: [5.2, -69.5, -1.5],
+  musa: [2.2, -74.5, 2],
+  'dhul-kifl': [5.4, -79.5, -4],
+  dawud: [2.6, -84.5, 1.5],
+  sulayman: [5, -90, 3],
+  ilyas: [1.8, -95, -2],
+  'al-yasa': [5.2, -100, 1],
+  yunus: [2, -105, 4],
+  imran: [5.4, -107.5, -2.5],
+  zakariyya: [1.8, -111, -1],
+  maryam: [5.2, -114, 0.5],
+  yahya: [1.8, -117.5, 2],
+  isa: [5, -123, 1],
 
-  aminah: [2.8, -129, 1],
-  muhammad: [0, -138, 2],
+  aminah: [3.2, -129, 1],
+  muhammad: [0, -155, 2],
 }
 
 const line = people.filter(p => p.kind === 'forefather') // Adnan first, Abdullah last
@@ -46,19 +46,20 @@ line.forEach((p, i) => {
   placed[p.id] = [-5.6 + 3.4 * k ** 3 + Math.sin(i * 0.9) * 0.9, -49 - 4 * i, Math.cos(i * 0.7) * 2.6 - 0.5]
 })
 
-const wives = people.filter(p => (p.spouses.includes('muhammad') && p.id !== 'khadijah') || p.id === 'mariyah')
-// Khadijah stands in the middle, above her children.
-wives.splice(6, 0, people.find(p => p.id === 'khadijah')!)
-wives.forEach((p, i) => {
-  const a = (i / (wives.length - 1) - 0.5) * Math.PI * 0.95
-  placed[p.id] = [Math.sin(a) * 9, -133.4 + (i % 3) * 1.5, 2 - Math.cos(a) * 7]
-})
-
-const children = people.filter(p => p.parents.some(l => l.id === 'muhammad'))
-children.forEach((p, i) => {
-  const a = (i / (children.length - 1) - 0.5) * Math.PI * 0.9
-  placed[p.id] = [Math.sin(a) * 6, -137 + Math.cos(a) * 1.6, 3 - Math.cos(a) * 3.4]
-})
+// The household stands in rows above Muhammad ﷺ: three of his wives, then two of his children.
+// Khadijah and Mariyah are in the lowest row of the three, nearest to their own children.
+const wives = people.filter(p => p.spouses.includes('muhammad') && p.id !== 'khadijah').map(p => p.id)
+wives.splice(9, 0, 'khadijah')
+wives.push('mariyah')
+const children = people.filter(p => p.parents.some(l => l.id === 'muhammad')).map(p => p.id)
+const rows: [ids: string[], y: number, xs: number[]][] = [
+  [wives.slice(0, 4), -133.2, [-6.2, -2, 2.2, 6.4]],
+  [wives.slice(4, 8), -137.4, [-6.4, -2, 2.1, 6.3]],
+  [wives.slice(8), -141.6, [-6.2, -2, 2.2, 6.4]],
+  [children.slice(0, 3), -145.8, [-4.4, 0, 4.4]],
+  [children.slice(3), -150, [-6.2, -2.1, 2.1, 6.2]],
+]
+rows.forEach(([ids, y, xs]) => ids.forEach((id, i) => { placed[id] = [xs[i], y, 1.4 - Math.abs(xs[i]) * 0.35] }))
 
 export const positions: Record<string, Vec3> = placed
 
