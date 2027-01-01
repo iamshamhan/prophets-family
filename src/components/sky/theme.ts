@@ -5,8 +5,8 @@ export const GOLD = '#f2cf87'
 export const LINE = '#7d8fd6'
 
 export const STAR: Record<Person['kind'], { color: string; size: number }> = {
-  prophet: { color: '#ffe3ab', size: 3.6 },
-  family: { color: '#c3ccf5', size: 1.9 },
-  forefather: { color: '#86d3cb', size: 1.7 },
+  prophet: { color: '#ffca70', size: 4 },
+  family: { color: '#9fb0ff', size: 2.2 },
+  forefather: { color: '#5fd0c4', size: 2 },
 }
-export const LAST_PROPHET = { color: '#fff3d6', size: 9 }
+export const LAST_PROPHET = { color: '#ffd98f', size: 11 }

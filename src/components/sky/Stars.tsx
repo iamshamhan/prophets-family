@@ -28,11 +28,11 @@ const fragmentShader = /* glsl */ `
     vec2 p = gl_PointCoord - 0.5;
     float r = length(p);
     vec2 d = vec2(p.x + p.y, p.x - p.y) * 0.7071;
-    float core = exp(-r * r * 620.0) * 1.5;
-    float halo = exp(-r * 11.0) * (0.34 + vLit * 0.25);
+    float core = exp(-r * r * 1500.0) * 1.3;
+    float halo = exp(-r * 13.0) * (0.42 + vLit * 0.3);
     float rays = (ray(p) + ray(p.yx)) * 0.9 + (ray(d * 1.5) + ray(d.yx * 1.5)) * 0.5;
     float edge = 1.0 - smoothstep(0.34, 0.5, r);
-    vec3 color = mix(vTint, vec3(1.0), clamp(core, 0.0, 1.0));
+    vec3 color = mix(vTint, vec3(1.0), clamp(core * 0.75, 0.0, 1.0));
     gl_FragColor = vec4(color, (core + halo + rays) * edge * vFade);
     #include <colorspace_fragment>
   }`

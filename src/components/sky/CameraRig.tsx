@@ -38,17 +38,18 @@ export function CameraRig() {
     }
 
     let distance: number
-    let shift = 0
+    // On narrow screens, lean away from the rail on the left edge.
+    let shift = size.width < 600 ? -1.1 : 0
     if (s.focused) {
       aim.set(...positions[s.focused])
       distance = 9
-      if (size.width >= 900) shift = distance * halfTan * aspect * (PANEL / size.width)
+      shift = size.width < 900 ? 0 : distance * halfTan * aspect * (PANEL / size.width)
     } else {
       aim.set(...travelPoint(s.t))
       const near = s.zoom > 0 && starNear(s.t)
       if (near) aim.lerp(star.set(...positions[near]), s.zoom)
       // Narrow screens stand further back, so both branches fit.
-      const base = Math.min(32, Math.max(17, 8.2 / (halfTan * aspect)))
+      const base = Math.min(38, Math.max(17, 8.6 / (halfTan * aspect)))
       distance = base + (4.5 - base) * s.zoom
     }
 

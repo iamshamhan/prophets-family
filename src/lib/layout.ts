@@ -46,10 +46,12 @@ line.forEach((p, i) => {
   placed[p.id] = [-5.6 + 3.4 * k ** 3 + Math.sin(i * 0.9) * 0.9, -49 - 4 * i, Math.cos(i * 0.7) * 2.6 - 0.5]
 })
 
-const wives = people.filter(p => p.spouses.includes('muhammad') || p.id === 'mariyah')
+const wives = people.filter(p => (p.spouses.includes('muhammad') && p.id !== 'khadijah') || p.id === 'mariyah')
+// Khadijah stands in the middle, above her children.
+wives.splice(6, 0, people.find(p => p.id === 'khadijah')!)
 wives.forEach((p, i) => {
   const a = (i / (wives.length - 1) - 0.5) * Math.PI * 0.95
-  placed[p.id] = [Math.sin(a) * 9, -133.6 + (i % 2) * 1.3, 2 - Math.cos(a) * 7]
+  placed[p.id] = [Math.sin(a) * 9, -133.4 + (i % 3) * 1.5, 2 - Math.cos(a) * 7]
 })
 
 const children = people.filter(p => p.parents.some(l => l.id === 'muhammad'))

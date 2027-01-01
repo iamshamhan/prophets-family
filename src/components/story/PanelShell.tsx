@@ -2,8 +2,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
-
-let opened = 0
+import { visit } from '@/lib/visit'
 
 export function PanelShell({ id, children }: { id: string; children: React.ReactNode }) {
   const router = useRouter()
@@ -11,7 +10,7 @@ export function PanelShell({ id, children }: { id: string; children: React.React
 
   useEffect(() => {
     // On a fresh page load leave focus alone; after choosing a star, move it here.
-    if (opened++ > 0 || document.activeElement !== document.body) panel.current?.focus({ preventScroll: true })
+    if (visit.started) panel.current?.focus({ preventScroll: true })
     return () => {
       // Once the panel has closed, go back to the star it came from.
       setTimeout(() => {

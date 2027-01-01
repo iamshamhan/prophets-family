@@ -38,7 +38,7 @@ if (typeof document !== 'undefined') {
 /** Puts each name under its star, hiding names that are far away or would overlap. */
 export function placeLabels(camera: PerspectiveCamera, width: number, height: number) {
   const { focused } = useSky.getState()
-  const narrow = width < 700 ? 1.3 : 1
+  const narrow = width < 700 ? 1.85 : 1
   const taken: [number, number, number, number][] = []
   for (const s of ordered) {
     if (!s.el) continue
@@ -56,7 +56,7 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     if (show) {
       taken.push(box)
       s.el.style.transform = `translate3d(${box[0].toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-      s.el.style.opacity = String(Math.min(1, 1.35 - depth / (s.sight * narrow)).toFixed(2))
+      s.el.style.opacity = String(Math.min(1, (1 - depth / (s.sight * narrow)) * 4).toFixed(2))
     }
     s.el.style.visibility = show ? 'visible' : 'hidden'
   }

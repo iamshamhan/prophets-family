@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { nameOf } from '@/lib/words'
 import { useSky } from '@/state/sky'
@@ -28,6 +29,7 @@ function LineNote() {
 }
 
 export function Controls() {
+  const home = usePathname() === '/'
   const atStart = useSky(s => s.t < 0.012 && !s.focused)
   const strayed = useSky(s => !s.focused && (s.zoom > 0.02 || Math.abs(s.look.yaw) + Math.abs(s.look.pitch) > 0.05))
   const lit = useSky(s => s.litPath[0])
@@ -40,10 +42,10 @@ export function Controls() {
         <Link href="/list/" className="quiet">List view</Link>
       </header>
       <TimeRail />
-      <div className={`intro${atStart ? '' : ' gone'}`} inert={!atStart}>
+      {home && <div className={`intro${atStart ? '' : ' gone'}`} inert={!atStart}>
         <h1>From Adam <small>(AS)</small> to Muhammad <small>ﷺ</small></h1>
         <p>Scroll to travel down through time. Choose a star to open its story.</p>
-      </div>
+      </div>}
       <div className="tools">
         {lit && (
           <p className="chip">Path of {nameOf(lit)} <button type="button" onClick={clearPath}>Clear</button></p>

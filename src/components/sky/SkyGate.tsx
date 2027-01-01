@@ -2,6 +2,7 @@
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { visit } from '@/lib/visit'
 import { FamilyList } from '../ui/FamilyList'
 import { Controls } from '../ui/Controls'
 
@@ -21,7 +22,10 @@ const canDraw = () => {
 export function SkyGate() {
   const path = usePathname()
   const [state, setState] = useState<'checking' | 'sky' | 'unsupported' | 'lost'>('checking')
-  useEffect(() => setState(canDraw() ? 'sky' : 'unsupported'), [])
+  useEffect(() => {
+    setState(canDraw() ? 'sky' : 'unsupported')
+    setTimeout(() => { visit.started = true }, 0)
+  }, [])
 
   if (path.startsWith('/list')) return null
   if (state === 'sky') return <><Sky onLost={() => setState('lost')} /><Controls /></>

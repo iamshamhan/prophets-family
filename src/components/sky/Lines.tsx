@@ -3,6 +3,7 @@ import { Line } from '@react-three/drei'
 import { useMemo } from 'react'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { useSky } from '@/state/sky'
+import { dotTexture } from './dot'
 import { links } from './links'
 import { GOLD, LINE } from './theme'
 
@@ -27,13 +28,13 @@ export function Lines() {
         <lineBasicMaterial color={LINE} transparent opacity={0.75} depthWrite={false} />
       </lineSegments>
       <points geometry={dots} frustumCulled={false}>
-        <pointsMaterial color={LINE} size={0.1} transparent opacity={0.8} depthWrite={false} />
+        <pointsMaterial map={dotTexture()} color={LINE} size={0.15} transparent opacity={0.8} depthWrite={false} />
       </points>
       {lit.filter(l => !l.dotted).map(l => (
         <Line key={l.from + l.to} points={l.points} color={GOLD} lineWidth={2.5} transparent depthWrite={false} />
       ))}
       <points geometry={litDots} frustumCulled={false}>
-        <pointsMaterial color={GOLD} size={0.2} transparent depthWrite={false} />
+        <pointsMaterial map={dotTexture()} color={GOLD} size={0.28} transparent depthWrite={false} />
       </points>
     </>
   )
