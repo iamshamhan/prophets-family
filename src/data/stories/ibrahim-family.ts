@@ -17,7 +17,7 @@ export const ibrahimFamily: Story[] = [
     id: 'ismail', status: 'draft',
     summary: 'Ismail (AS) grew up in the valley of Makkah. He was true to his promise, and raised the foundations of the Kaaba with his father. Muhammad ﷺ descends from him.',
     sections: [
-      { title: 'A child in the valley', body: 'Ibrahim (AS) left Hajar and the baby Ismail (AS) in Makkah by Allah’s command. Allah gave them the water of Zamzam, and a tribe called Jurhum settled near them.', sources: [q('14:37'), bukhari(3364)] },
+      { title: 'A child in the valley', body: 'Ibrahim (AS) left Hajar (AS) and the baby Ismail (AS) in Makkah by Allah’s command. Allah gave them the water of Zamzam, and a tribe called Jurhum settled near them.', sources: [q('14:37'), bukhari(3364)] },
       { title: 'Building with his father', body: 'When Ismail (AS) was grown, his father told him of Allah’s command to build a House. Ismail (AS) brought the stones while Ibrahim (AS) built, and they prayed together as they worked.', sources: [q('2:127-129'), bukhari(3364)] },
       { title: 'True to his promise', body: 'The Quran praises him as true to his promise, a messenger and a prophet. He told his people to pray and to give charity.', sources: [q('19:54-55')] },
     ],
@@ -26,9 +26,9 @@ export const ibrahimFamily: Story[] = [
   },
   {
     id: 'ishaq', status: 'draft',
-    summary: 'Ishaq (AS) was good news brought by angels to Ibrahim (AS) and Sarah in their old age. He was a prophet, and the father of Yaqub (AS).',
+    summary: 'Ishaq (AS) was good news brought by angels to Ibrahim (AS) and Sarah (AS) in their old age. He was a prophet, and the father of Yaqub (AS).',
     sections: [
-      { title: 'Good news in old age', body: 'Angels came as guests to Ibrahim (AS). They gave Sarah the news of a son, Ishaq, and after him Yaqub. She was amazed, as they were both old. The angels told her that this was the command of Allah.', sources: [q('11:69-73'), q('51:24-30')] },
+      { title: 'Good news in old age', body: 'Angels came as guests to Ibrahim (AS). They gave Sarah (AS) the news of a son, Ishaq, and after him Yaqub. She was amazed, as they were both old. The angels told her that this was the command of Allah.', sources: [q('11:69-73'), q('51:24-30')] },
       { title: 'A blessed prophet', body: 'Allah called him a prophet from among the righteous, and blessed him and his father. Many prophets came from his family.', sources: [q('37:112-113'), q('29:27')] },
     ],
     verses: ['11:71', '37:112'],

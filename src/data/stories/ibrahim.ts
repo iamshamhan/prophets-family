@@ -24,7 +24,7 @@ export const ibrahim: Story = {
     },
     {
       title: 'Hajar and Ismail in the valley',
-      body: 'By Allah’s command, he left Hajar and the baby Ismail (AS) in an empty valley, and prayed for them. When the water ran out, Hajar ran between Safa and Marwah looking for help. Then the water of Zamzam came out, and people began to settle there. That valley became Makkah.',
+      body: 'By Allah’s command, he left Hajar (AS) and the baby Ismail (AS) in an empty valley, and prayed for them. When the water ran out, Hajar ran between Safa and Marwah looking for help. Then the water of Zamzam came out, and people began to settle there. That valley became Makkah.',
       sources: [q('14:37'), bukhari(3364)],
     },
     {

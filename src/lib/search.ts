@@ -2,8 +2,10 @@ import { people } from '@/data/people'
 import type { Person } from '@/data/schema'
 
 // NFKD splits letters from their marks, so Nūḥ -> Nuh, نُوح -> نوح and إ -> ا.
+// Honorifics go first, because NFKD would spell ﷺ out in full.
 const normalise = (s: string) =>
-  s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’‘ʿʾ`-]/g, '').replace(/\s+/g, ' ').trim()
+  s.replace(/ﷺ|\((as|ra|saw|pbuh)\)/gi, '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’‘ʿʾ`-]/g, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim().replace(/^(the )?(prophet|nabi|hazrat) (?=\S)/, '')
 
 const RANK = { prophet: 0, family: 1, forefather: 2 }
 const index = people.map(person => ({

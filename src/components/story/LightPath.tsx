@@ -5,6 +5,8 @@ import { useSky } from '@/state/sky'
 export function LightPath({ id }: { id: string }) {
   const lit = useSky(s => s.litPath[0] === id)
   const router = useRouter()
+  const listMode = useSky(s => s.listMode)
+  if (listMode) return null
   return (
     <button
       type="button" className="light" aria-pressed={lit}

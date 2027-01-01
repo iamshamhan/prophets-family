@@ -62,3 +62,8 @@ test('light the path', () => {
   s().lightPath('lut'); expect(s().litPath).toEqual([])
   expect(s().lineNote).toMatch(/not (established|set out)/)
 })
+test('the rest of a pinch does not shut the story it just opened', () => {
+  useSky.setState({ t: tFor('ibrahim') })
+  for (let i = 0; i < 30; i++) s().zoomBy(0.1)
+  expect(s().focused).toBe('ibrahim')
+})

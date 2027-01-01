@@ -9,7 +9,7 @@ export const early: Story[] = [
       { title: 'Created from clay', body: 'Allah told the angels that He would place someone on the earth, generation after generation. He created Adam (AS) from clay, and taught him the names of all things.', sources: [q('2:30-33'), q('38:71-72')] },
       { title: 'Iblis refuses', body: 'The angels were commanded to bow to Adam (AS), and they did. Iblis refused out of pride, saying that he was made of fire and was better. He was sent away, and became an open enemy to people.', sources: [q('7:11-18')] },
       { title: 'The tree, and forgiveness', body: 'Adam (AS) and his wife lived in the Garden and were told not to approach one tree. Satan deceived them both, and they ate from it. They turned to Allah together, asking for mercy, and He forgave them. Then they came to live on the earth.', sources: [q('7:19-25'), q('2:35-38')] },
-      { title: 'His two sons', body: 'The Quran tells of two sons of Adam (AS) who each made an offering. One was accepted, and the other son killed his brother out of envy, then was full of regret.', sources: [q('5:27-31')] },
+      { title: 'His two sons', body: 'The Quran tells of two sons of Adam (AS) who each made an offering. One was accepted, and the other son killed his brother, then was full of regret.', sources: [q('5:27-31')] },
     ],
     verses: ['2:31', '7:23'],
     lessons: ['Everyone makes mistakes. The best response is to turn back to Allah.', 'Pride ruined Iblis. Humility saved Adam (AS).', 'All people are one family.'],

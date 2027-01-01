@@ -16,3 +16,10 @@ test('every cited verse is stored with its edition', () => {
   }))
   expect(verses.edition.version).toMatch(/^\d/)
 })
+test('honorifics are used in the text', () => {
+  const text = stories.flatMap(s => [s.summary, ...s.sections.map(x => x.body)]).concat(people.map(p => p.short))
+  for (const name of ['Maryam', 'Hajar', 'Sarah']) text.filter(x => x.includes(name)).forEach(x => expect(x).toContain(`${name} (AS)`))
+  for (const name of ['Khadijah', 'Abu Bakr', 'Uthman', 'Ali']) {
+    text.filter(x => new RegExp(`\\b${name}\\b`).test(x)).forEach(x => expect(x).toMatch(new RegExp(`${name}[\\w\\s-]* \\(RA\\)`)))
+  }
+})

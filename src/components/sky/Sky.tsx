@@ -93,7 +93,8 @@ function useInput(root: React.RefObject<HTMLDivElement | null>) {
     }
     // A drag that ends on a name is not a click on it.
     const click = (e: MouseEvent) => {
-      if (moved >= 6) { e.preventDefault(); e.stopPropagation() }
+      // detail is 0 for a keyboard or screen-reader press, which is never a drag.
+      if (moved >= 6 && e.detail > 0) { e.preventDefault(); e.stopPropagation() }
       moved = 0
     }
     const keys = (e: KeyboardEvent) => {
@@ -165,7 +166,11 @@ export default function Sky({ onLost }: { onLost: () => void }) {
           onCreated={({ gl, scene }) => {
             gl.setClearColor(NIGHT)
             scene.matrixAutoUpdate = false
-            gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); onLost() })
+            // Leaving the page also ends the WebGL context; only a loss while in view counts.
+            gl.domElement.addEventListener('webglcontextlost', e => {
+              e.preventDefault()
+              if (gl.domElement.isConnected) onLost()
+            })
           }}
         >
           <PerformanceMonitor

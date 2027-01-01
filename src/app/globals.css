@@ -89,16 +89,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .note-slot { position: fixed; z-index: 4; left: 50%; bottom: 88px; translate: -50% 0; width: min(460px, calc(100vw - 2 * var(--pad))); }
 .note { padding: 16px 20px 8px; background: var(--lapis); border: 1px solid var(--edge); border-radius: 10px; }
 body:has(.panel) .tools { display: none; }
+.skip { position: fixed; z-index: 9; top: 10px; left: 10px; padding: 10px 16px; background: var(--gold); color: #1b1606; border-radius: 8px; translate: 0 -80px; }
+.skip:focus { translate: 0; }
+@media (min-width: 900px) { body:has(.sky-slot):has(.panel) .top { right: var(--panel); flex-wrap: wrap; gap: 6px 18px; } }
 
 /* Story */
 .panel {
   position: fixed; z-index: 5; inset: 0 0 0 auto; width: var(--panel); overflow-y: auto; overscroll-behavior: contain;
-  padding: 28px 36px 48px; background: #0b1230; border-left: 1px solid var(--edge); animation: slide 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  padding: 0 36px 48px; background: #0b1230; border-left: 1px solid var(--edge); animation: slide 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 .panel:focus { outline: none; }
-.close { position: sticky; z-index: 1; top: 0; float: right; padding: 9px 16px; background: #1b2656; border-radius: 8px; color: var(--paper); text-decoration: none; }
+.bar { position: sticky; z-index: 1; top: 0; display: flex; justify-content: flex-end; margin: 0 -36px; padding: 12px 24px; background: var(--bar, #0b1230); }
+.close { padding: 9px 16px; background: #1b2656; border-radius: 8px; color: var(--paper); text-decoration: none; }
 .close:hover { background: #26336e; }
-.panel header { padding-top: 4px; }
+.panel header { margin-top: -14px; }
 .name-ar { font-size: 2.6rem; line-height: 1.5; color: var(--gold); text-align: left; }
 .panel h1 { font-size: 2.3rem; }
 .draft { display: inline-block; margin-top: 10px; padding: 2px 12px; border: 1px dashed var(--teal); border-radius: 6px; color: var(--teal); font-size: 1rem; }
@@ -135,9 +139,13 @@ body:has(.panel) .tools { display: none; }
 .steps small { font: 400 1rem/1.3 var(--font-text), sans-serif; color: var(--muted); }
 .steps [rel='next'] { margin-left: auto; text-align: right; }
 
+/* With no sky behind it, a story is an ordinary page. */
+body:not(:has(.sky-slot)) .panel { position: static; width: auto; max-width: 720px; margin: 0 auto; border: 0; background: none; --bar: var(--night); overflow: visible; animation: none; }
+
 /* List */
 .page { max-width: 780px; margin: 0 auto; padding: 40px var(--pad) 80px; }
-.notice { margin-bottom: 20px; padding: 14px 18px; background: var(--lapis); border: 1px solid var(--edge); border-radius: 8px; }
+.notice { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 20px; padding: 14px 18px; background: var(--lapis); border: 1px solid var(--edge); border-radius: 8px; }
+.notice button { color: var(--gold); text-decoration: underline; text-underline-offset: 0.2em; }
 .list-head h1 { font-size: clamp(2rem, 6vw, 3rem); }
 .list section { margin-top: 48px; }
 .list h2 { font-size: 1.7rem; color: var(--gold); }
@@ -153,8 +161,9 @@ body:has(.panel) .tools { display: none; }
 @keyframes rise { from { transform: translateY(12%); opacity: 0; } }
 
 @media (max-width: 899px) {
-  .panel { width: auto; left: 0; border: 0; padding: 18px var(--pad) 48px; animation: rise 0.4s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .panel { width: auto; left: 0; border: 0; padding: 0 var(--pad) 48px; animation: rise 0.4s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 }
+@media (max-width: 899px) { .bar { margin: 0 calc(-1 * var(--pad)); padding-inline: var(--pad); } }
 @media (max-width: 600px) {
   .top { flex-wrap: wrap; gap: 4px 14px; }
   .brand { width: 100%; }
@@ -170,3 +179,4 @@ body:has(.panel) .tools { display: none; }
   *, *::before, *::after { animation-duration: 0.2s !important; animation-delay: 0s !important; transition-duration: 0.01s !important; }
   .panel { animation-name: appear; }
 }
+.lone { padding-top: 60px; }

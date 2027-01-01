@@ -38,10 +38,10 @@ export const israel: Story[] = [
   },
   {
     id: 'dawud', status: 'draft',
-    summary: 'Dawud (AS) defeated Jalut as a young man, and became a prophet and king. He was given the Zabur, and the mountains and birds praised Allah with him.',
+    summary: 'Dawud (AS) defeated Jalut, and became a prophet and king. He was given the Zabur, and the mountains and birds praised Allah with him.',
     sections: [
       { title: 'Facing Jalut', body: 'A small group of believers under Talut met the army of Jalut. They prayed for patience and firm feet. Dawud (AS) killed Jalut, and Allah gave him kingship and wisdom.', sources: [q('2:249-251')] },
-      { title: 'Praise and craft', body: 'The mountains and the birds praised Allah along with him. Allah softened iron for him, and taught him to make coats of armour.', sources: [q('34:10-11'), q('21:79-80')] },
+      { title: 'Praise and craft', body: 'The mountains and the birds praised Allah along with him. Allah softened iron for him, and taught him to make coats of armour. He was given the Zabur.', sources: [q('34:10-11'), q('21:79-80'), q('17:55')] },
       { title: 'A just ruler', body: 'Allah told him to judge between people in truth and not to follow desire. When he felt that he had been tested, he bowed down and asked for forgiveness.', sources: [q('38:21-26')] },
     ],
     verses: ['2:251', '34:10', '38:26'],
@@ -91,9 +91,9 @@ export const israel: Story[] = [
   },
   {
     id: 'zakariyya', status: 'draft',
-    summary: 'Zakariyya (AS) took care of Maryam. In old age he prayed quietly for a child, and Allah gave him Yahya (AS).',
+    summary: 'Zakariyya (AS) took care of Maryam (AS). In old age he prayed quietly for a child, and Allah gave him Yahya (AS).',
     sections: [
-      { title: 'Guardian of Maryam', body: 'He was given the care of Maryam. Each time he entered her place of prayer, he found food with her. She told him that it was from Allah.', sources: [q('3:37'), q('3:44')] },
+      { title: 'Guardian of Maryam', body: 'He was given the care of Maryam (AS). Each time he entered her place of prayer, he found food with her. She told him that it was from Allah.', sources: [q('3:37'), q('3:44')] },
       { title: 'A quiet prayer', body: 'His bones had grown weak and his hair white, and his wife could not have children. He asked Allah for an heir, and was given news of a son named Yahya. His sign was that he would not speak to people for three nights.', sources: [q('19:2-11'), q('3:38-41')] },
     ],
     verses: ['19:4', '21:89'],
@@ -112,10 +112,10 @@ export const israel: Story[] = [
   },
   {
     id: 'isa', status: 'draft',
-    summary: 'Isa (AS) is the Messiah, son of Maryam. He was born without a father by Allah’s command, spoke as a baby, and healed by Allah’s permission. Muslims believe that Allah raised him to Himself.',
+    summary: 'Isa (AS) is the Messiah, son of Maryam (AS). He was born without a father by Allah’s command, spoke as a baby, and healed by Allah’s permission. Muslims believe that Allah raised him to Himself.',
     sections: [
-      { title: 'The news to Maryam', body: 'An angel brought Maryam the news of a pure son. She asked how this could be, as no man had touched her. She was told that it is easy for Allah. The Quran compares his creation to that of Adam (AS).', sources: [q('19:16-21'), q('3:45-47'), q('3:59')] },
-      { title: 'Words from the cradle', body: 'When Maryam returned with her baby, people accused her. She pointed to him, and he spoke. He said that he was a servant of Allah, who had given him scripture and made him a prophet.', sources: [q('19:27-33')] },
+      { title: 'The news to Maryam', body: 'An angel brought Maryam (AS) the news of a pure son. She asked how this could be, as no man had touched her. She was told that it is easy for Allah. The Quran compares his creation to that of Adam (AS).', sources: [q('19:16-21'), q('3:45-47'), q('3:59')] },
+      { title: 'Words from the cradle', body: 'When Maryam (AS) returned with her baby, people accused her. She pointed to him, and he spoke. He said that he was a servant of Allah, who had given him scripture and made him a prophet.', sources: [q('19:27-33')] },
       { title: 'Signs and the Injil', body: 'By Allah’s permission he healed the blind and the leper, and brought the dead to life. He was given the Injil, and called the Children of Israel to worship Allah alone.', sources: [q('3:48-51'), q('5:110')] },
       { title: 'Raised up', body: 'The Quran says that they did not kill him or crucify him, but that Allah raised him to Himself. He also gave news of a messenger to come after him, named Ahmad.', sources: [q('4:157-158'), q('61:6')] },
     ],

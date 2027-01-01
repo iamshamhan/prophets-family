@@ -1,10 +1,12 @@
 'use client'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { visit } from '@/lib/visit'
-import { FamilyList } from '../ui/FamilyList'
+import { useSky } from '@/state/sky'
 import { Controls } from '../ui/Controls'
+import { FamilyList } from '../ui/FamilyList'
 
 const Sky = dynamic(() => import('./Sky'), { ssr: false })
 
@@ -18,25 +20,59 @@ const canDraw = () => {
   }
 }
 
+const NARROW = '(max-width: 899px)'
+const onNarrow = (changed: () => void) => {
+  const m = matchMedia(NARROW)
+  m.addEventListener('change', changed)
+  return () => m.removeEventListener('change', changed)
+}
+
 /** Shows the 3D sky, or the plain list when this device can't draw it. */
 export function SkyGate() {
   const path = usePathname()
+  const home = path === '/'
+  const list = path.startsWith('/list')
+  const story = path.startsWith('/p/')
+  const listMode = useSky(s => s.listMode)
+  const narrow = useSyncExternalStore(onNarrow, () => matchMedia(NARROW).matches, () => false)
   const [state, setState] = useState<'checking' | 'sky' | 'unsupported' | 'lost'>('checking')
+
   useEffect(() => {
     setState(canDraw() ? 'sky' : 'unsupported')
     setTimeout(() => { visit.started = true }, 0)
   }, [])
+  useEffect(() => {
+    if (list) useSky.setState({ listMode: true })
+    else if (home) useSky.setState({ listMode: false })
+  }, [list, home])
 
-  if (path.startsWith('/list')) return null
-  if (state === 'sky') return <><Sky onLost={() => setState('lost')} /><Controls /></>
-  if (state === 'checking') return null
-  if (path !== '/') return null
+  const skip = story && <a className="skip" href="#story">Skip to story</a>
+
+  if (list || (listMode && !home)) return skip || null
+  if (state === 'checking' || state === 'sky') {
+    return (
+      <>
+        {skip}
+        {/* A phone's story covers the sky, so nothing behind it should take focus. */}
+        <div className="sky-slot" inert={story && narrow}>
+          {state === 'sky' && <><Sky onLost={() => setState('lost')} /><Controls /></>}
+        </div>
+      </>
+    )
+  }
   return (
-    <div className="page">
-      <p className="notice" role="status">
-        {state === 'lost' ? 'The 3D view stopped, so here is the list.' : 'This device can’t show the 3D sky, so here is the list.'}
-      </p>
-      <FamilyList />
-    </div>
+    <>
+      {skip}
+      <div className="page">
+        <div className="notice">
+          <p role="status">
+            {state === 'lost' ? 'The 3D view stopped' : 'This device can’t show the 3D sky'}{home ? ', so here is the list.' : '.'}
+          </p>
+          {state === 'lost' && <button type="button" onClick={() => setState('sky')}>Try the 3D sky again</button>}
+          {!home && <Link href="/list/">See everyone in the list</Link>}
+        </div>
+        {home && <FamilyList />}
+      </div>
+    </>
   )
 }

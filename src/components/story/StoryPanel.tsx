@@ -35,7 +35,7 @@ function Family({ p }: { p: Person }) {
         {p.kin.map(k => <div key={k.id}><dt>{k.label[0].toUpperCase() + k.label.slice(1)} of</dt><dd><To id={k.id} /><p>{k.note}</p></dd></div>)}
         {spouses.length > 0 && <><dt>{spouseWord}</dt><dd><Names ids={spouses} /></dd></>}
         {children.length > 0 && <><dt>Children shown here</dt><dd><Names ids={children} /></dd></>}
-        {descendants.length > 0 && <><dt>Later descendants</dt><dd><Names ids={descendants} /></dd></>}
+        {descendants.length > 0 && <><dt>Later descendants</dt><dd><Names ids={descendants} /><p>These lines are dotted. Names in between are missing, and scholars differ on some of these links.</p></dd></>}
         {p.placeNote && <><dt>Place in the family</dt><dd>{p.placeNote}</dd></>}
       </dl>
       {p.id !== 'adam' && pathToAdam(p.id) && <LightPath id={p.id} />}

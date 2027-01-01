@@ -32,6 +32,8 @@ type View = {
   flying: boolean
   cameraT: number
   reducedMotion: boolean
+  /** The visitor chose the list, so stories open without the 3D sky. */
+  listMode: boolean
 }
 
 type Actions = {
@@ -50,7 +52,7 @@ type Actions = {
 
 export const initialSky: View = {
   t: 0, look: { yaw: 0, pitch: 0 }, zoom: 0, focused: null, returnTo: null,
-  litPath: [], lineNote: null, flying: false, cameraT: 0, reducedMotion: false,
+  litPath: [], lineNote: null, flying: false, cameraT: 0, reducedMotion: false, listMode: false,
 }
 
 export const useSky = create<View & Actions>((set, get) => {
@@ -72,6 +74,8 @@ export const useSky = create<View & Actions>((set, get) => {
       set({ look: { yaw: clamp(look.yaw + yaw, -MAX_YAW, MAX_YAW), pitch: clamp(look.pitch + pitch, -MAX_PITCH, MAX_PITCH) } })
     },
     zoomBy(d) {
+      // The rest of the pinch that opened a star must not close it again.
+      if (get().flying && d > 0) return
       interrupt()
       const { focused, zoom, t } = get()
       if (focused) return d < 0 ? get().release() : undefined
