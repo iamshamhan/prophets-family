@@ -1,29 +1,29 @@
 'use client'
 import Link from 'next/link'
+import { useLayoutEffect } from 'react'
 import { type PerspectiveCamera, Vector3 } from 'three'
 import { people, personById } from '@/data/people'
-import { nearestStop, positions, stops } from '@/lib/layout'
+import { positions } from '@/lib/layout'
+import { levelOf, tiers } from '@/lib/tiers'
 import { useSky } from '@/state/sky'
 import { Opening } from '../ui/Opening'
 import { links } from './links'
 
-/** How far away a name can still be read, by kind of star. */
-const SIGHT = { prophet: 44, family: 25, forefather: 25 }
-
-type Spot = { at: Vector3; sight: number; rank: number; el: HTMLElement | null; w: number; h: number; id?: string; mark: boolean; shown?: boolean; style?: string }
+type Spot = {
+  at: Vector3; tier: number; rank: number; el: HTMLElement | null; w: number; h: number; id?: string; mark: boolean; shown?: boolean; style?: string
+}
 const spots = new Map<string, Spot>()
 
 people.forEach(p => spots.set(p.id, {
-  at: new Vector3(...positions[p.id]), sight: SIGHT[p.kind], rank: p.id === 'muhammad' ? 0 : p.kind === 'prophet' ? 1 : 2,
+  at: new Vector3(...positions[p.id]), tier: tiers[p.id], rank: p.id === 'muhammad' ? 0 : 1 + tiers[p.id],
   el: null, w: 0, h: 0, id: p.id, mark: false,
 }))
 const notes = links.filter(l => l.note)
 const key = (l: { from: string; to: string }) => `${l.from}>${l.to}`
-notes.forEach(l => spots.set(key(l), { at: new Vector3(...l.mark), sight: 30, rank: 3, el: null, w: 0, h: 0, mark: true }))
+notes.forEach(l => spots.set(key(l), { at: new Vector3(...l.mark), tier: Math.max(1, tiers[l.from], tiers[l.to]), rank: 4, el: null, w: 0, h: 0, mark: true }))
 
 const ordered = [...spots.values()].sort((a, b) => a.rank - b.rank)
 const p = new Vector3()
-const v = new Vector3()
 
 const attach = (id: string) => (el: HTMLElement | null) => {
   const spot = spots.get(id)!
@@ -33,64 +33,70 @@ const attach = (id: string) => (el: HTMLElement | null) => {
   spot.h = el?.offsetHeight ?? 0
 }
 
-const measure = () => ordered.forEach(s => s.el && ([s.w, s.h] = [s.el.offsetWidth, s.el.offsetHeight]))
-if (typeof document !== 'undefined') {
-  document.fonts?.ready.then(measure)
-  window.addEventListener('resize', () => requestAnimationFrame(measure))
-}
-
 type Box = [left: number, top: number, right: number, bottom: number]
 const EDGE = 6
 
-/** Where the header and controls sit. Keep in step with globals.css. */
-const controls = (w: number, h: number): Box[] =>
-  h <= 520 && w > 700
-    ? [[0, 0, w, 60], [0, h - 80, 370, h], [w - 260, h - 80, w, h]]
-  : w <= 700
-    ? [[0, 0, w, 60], [w / 2 - Math.min(210, w / 2), h - 80, w / 2 + Math.min(210, w / 2), h]]
-    : [[0, 0, w, 76], [0, 84, 34, h], [w - 124, h - 76, w, h]]
+/** Everything that stands over the sky, measured where it really is. */
+let covers: Box[] = []
+function measure() {
+  ordered.forEach(s => s.el && ([s.w, s.h] = [s.el.offsetWidth, s.el.offsetHeight]))
+  covers = [...document.querySelectorAll('.top, .dock, .zoom, .pill, .chip, .intro:not(.gone) > *')]
+    .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => [r.left, r.top, r.right, r.bottom])
+  const rail = document.querySelector('.rail a')?.getBoundingClientRect()
+  if (rail?.width) covers.push([0, 84, rail.left + 24, window.innerHeight])
+}
+/** Measure now and again shortly after, once the controls have settled. */
+function measureSoon() {
+  measure()
+  setTimeout(measure, 80)
+  setTimeout(measure, 500)
+}
+if (typeof document !== 'undefined') {
+  document.fonts?.ready.then(measureSoon)
+  window.addEventListener('resize', () => requestAnimationFrame(measureSoon))
+}
 
-/** Puts each name under its star, hiding names that are far away or would overlap. */
-export function placeLabels(camera: PerspectiveCamera, width: number, height: number) {
-  const { focused, litPath } = useSky.getState()
-  const narrow = width < 700 ? 2 : 1
-  const fixed: Box[] = controls(width, height)
+/** Puts each name under its star. Who is named, and how much is said, depends on how close the view is. */
+export function placeLabels(camera: PerspectiveCamera, width: number, height: number, zoom: number, stretch: number) {
+  const { focused, here } = useSky.getState()
+  const level = levelOf(zoom)
+  const lift = level > 1 ? 22 : level ? 17 : height <= 520 ? 6 : width <= 700 ? 9 : 13 // how much of the button is above the middle of the star
   const taken: Box[] = []
-  // The "Path of" chip stands above the dock on upright phones.
-  if (litPath.length && width <= 700) fixed.push([width / 2 - 130, height - 136, width / 2 + 130, height - 80])
-  for (const s of ordered) {
-    if (!s.el) continue
-    v.copy(s.at).applyMatrix4(camera.matrixWorldInverse)
-    const depth = -v.z
-    p.copy(s.at).project(camera)
+  // The prophet named in the dock always keeps its name.
+  const first = spots.get(focused ?? here)!
+  const place = (s: Spot) => {
+    if (!s.el) return
+    p.copy(s.at)
+    p.x *= stretch
+    p.project(camera)
     const x = (p.x * 0.5 + 0.5) * width
     const y = (-p.y * 0.5 + 0.5) * height
-    // Names hang below the star; the button also covers the star itself (22px above centre).
-    const top = s.mark ? y - s.h / 2 : y - 22
+    const top = s.mark ? y - s.h / 2 : y - lift
     // Near an edge, slide the name back in so that it is never cut off.
     const left = x > 0 && x < width ? Math.min(width - s.w - EDGE, Math.max(EDGE, x - s.w / 2)) : x - s.w / 2
     const box: Box = [left, top, left + s.w, top + s.h]
-    const seen = depth > 1 && depth < s.sight * narrow && box[0] >= 0 && box[2] <= width && box[3] > 0 && top < height
+    const seen = (s.tier <= level || s.id === focused) && p.z < 1 && box[0] >= 0 && box[2] <= width && box[3] > 0 && top < height
     const hits = (slack: number) => (b: Box) =>
       box[0] + slack < b[2] && box[2] - slack > b[0] && box[1] + slack < b[3] && box[3] - slack > b[1]
     // A name already showing may touch its neighbour a little, so names don't flicker while moving.
-    const clash = seen && (fixed.some(hits(0)) || taken.some(hits(s.shown ? 5 : 0)))
+    const clash = seen && (covers.some(hits(0)) || taken.some(hits(s.shown || !level ? 5 : 0)))
     const show = seen && (!clash || s.id === focused)
     if (show) taken.push(box)
     // Off screen and already hidden: nothing to draw.
-    if (!show && !s.shown && !seen) continue
+    if (!show && !s.shown && !seen) return
     s.shown = show
     const transform = `translate3d(${box[0].toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-    const opacity = show ? Math.min(1, (1 - depth / (s.sight * narrow)) * 4).toFixed(1) : '0'
     const star = `${(x - box[0]).toFixed(0)}px`
-    const style = `${transform} ${opacity} ${star}`
-    if (style === s.style) continue
+    const style = `${transform} ${show} ${star}`
+    if (style === s.style) return
     s.style = style
     s.el.style.transform = transform
-    s.el.style.opacity = opacity
+    s.el.style.opacity = show ? '1' : '0'
     s.el.style.setProperty('--star', star)
     s.el.style.visibility = show ? 'visible' : 'hidden'
   }
+  place(first)
+  for (const s of ordered) if (s !== first) place(s)
 }
 
 // "Hafsah" is enough in the sky. Names shared by several people stay whole.
@@ -102,9 +108,11 @@ export function Labels() {
   const litPath = useSky(s => s.litPath)
   const focused = useSky(s => s.focused)
   const showNote = useSky(s => s.showNote)
-  const near = useSky(s => stops[nearestStop(s.t)].id)
+  const near = useSky(s => s.here)
+  const level = useSky(s => levelOf(s.zoom))
+  useLayoutEffect(measureSoon, [level, litPath, focused])
   return (
-    <div className="labels">
+    <div className="labels" data-level={level}>
       {people.map(person => (
         <Link
           key={person.id} ref={attach(person.id)} href={`/p/${person.id}/`} prefetch={false} scroll={false} draggable={false}
@@ -113,7 +121,8 @@ export function Labels() {
           aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}`}
         >
           {person.kind === 'prophet' && <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>}
-          <span>{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
+          <span className="label-name">{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
+          <span className="label-short" aria-hidden="true">{person.short}</span>
           <Opening />
         </Link>
       ))}

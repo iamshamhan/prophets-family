@@ -7,9 +7,9 @@ const dock = (page: Page) => page.getByRole('navigation', { name: 'Move between 
 
 /** Names that are cut off by the screen, or sit under the header or the dock. */
 const badNames = (page: Page) => page.evaluate(() => {
-  const covers = ['.top', '.dock', '.tools'].flatMap(s => [...document.querySelectorAll(s === '.tools' ? '.tools > :not(.zoom)' : s)]).map(e => e.getBoundingClientRect()).filter(r => r.width)
+  const covers = ['.top', '.dock', '.tools', '.zoom'].flatMap(s => [...document.querySelectorAll(s === '.tools' ? '.tools > *' : s)]).map(e => e.getBoundingClientRect()).filter(r => r.width)
   return [...document.querySelectorAll<HTMLElement>('.label')].filter(e => e.style.visibility === 'visible').flatMap(e => {
-    const r = (e.querySelector('span:last-child') ?? e).getBoundingClientRect()
+    const r = (e.querySelector('.label-name') ?? e).getBoundingClientRect()
     const under = covers.some(c => r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1)
     return r.left < 0 || r.right > innerWidth || under ? [`${e.textContent} ${under ? 'covered' : 'cut off'}`] : []
   })
@@ -22,11 +22,13 @@ async function householdNamed(page: Page) {
   await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
   const household = people.filter(p => p.order > 50).map(p => p.id)
   const seen = new Set<string>()
-  await page.keyboard.press('End')
-  for (let i = 0; i < 20; i++) {
-    await page.waitForTimeout(120)
+  // Close in at the top of the tree: out to one side, down a little, and all the way across.
+  const go = (key: string, times: number) => Array<string>(times).fill(key)
+  const moves = ['End', '+', ...go('ArrowRight', 28), ...go('ArrowDown', 4), ...go('ArrowLeft', 56), ...go('ArrowDown', 3), ...go('ArrowRight', 20)]
+  for (const move of moves) {
+    await page.keyboard.press(move)
+    await page.waitForTimeout(70)
     for (const id of await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-star]')].filter(e => e.style.visibility === 'visible').map(e => e.dataset.star!))) seen.add(id)
-    await page.keyboard.press('ArrowUp')
   }
   expect(household.filter(id => !seen.has(id))).toEqual([])
 }
@@ -47,10 +49,12 @@ for (const size of sizes) {
     await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
     for (const [i, p] of prophets.entries()) {
       await expect(page.locator(`[data-star="${p.id}"]`), p.id).toBeVisible()
-      await expect(dock(page)).toContainText(`${i + 1} of 25`)
+      if (i || size.height > 520) await expect(dock(page)).toContainText(`${i + 1} of 25`)
       await page.waitForTimeout(80)
       expect(await badNames(page), `at ${p.id}`).toEqual([])
-      if (i < 24) await dock(page).getByRole('button', { name: /^Next/ }).tap()
+      // On a phone turned sideways the dock waits until the visitor comes closer.
+      if (!i && size.height <= 520) await page.keyboard.press('PageUp')
+      else if (i < 24) await dock(page).getByRole('button', { name: /^Next/ }).tap()
     }
     await expect(dock(page).getByRole('button', { name: /^Next/ })).toBeDisabled()
   })
@@ -66,8 +70,8 @@ test('the dock opens the story, and its buttons are big enough to tap', async ({
 
 test('names are never shortened wrongly', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('[data-star="abd-al-muttalib"]')).toHaveText('Abd al-Muttalib')
-  await expect(page.locator('[data-star="hafsah"]')).toHaveText('Hafsah (RA)')
+  await expect(page.locator('[data-star="abd-al-muttalib"] .label-name')).toHaveText('Abd al-Muttalib')
+  await expect(page.locator('[data-star="hafsah"] .label-name')).toHaveText('Hafsah (RA)')
 })
 
 test('names stay clear of the lit path chip', async ({ page }) => {
@@ -107,11 +111,11 @@ test('stars stay under the finger, and stay put while it rests', async ({ page }
   await page.waitForTimeout(2000)
   const before = await starY(page)
   const touch = await finger(page)
-  await touch('touchStart', 200, 560)
+  await touch('touchStart', 200, 400)
   // The first step only passes the tap limit; the sky follows from there.
-  for (let y = 540; y >= 400; y -= 10) { await touch('touchMove', 200, y); await page.waitForTimeout(16) }
+  for (let y = 420; y <= 560; y += 10) { await touch('touchMove', 200, y); await page.waitForTimeout(16) }
   await page.waitForTimeout(400)
-  const moved = before - (await starY(page))
+  const moved = (await starY(page)) - before
   expect(moved).toBeGreaterThan(115)
   expect(moved).toBeLessThan(165)
   const held = await t(page)
@@ -122,20 +126,24 @@ test('stars stay under the finger, and stay put while it rests', async ({ page }
   expect(await t(page)).toBe(held)
 })
 
-test('a slightly slanted swipe does not turn the view', async ({ page }) => {
+test('two fingers moving apart bring in more people', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
-  const touch = await finger(page)
-  await touch('touchStart', 200, 560)
-  for (let i = 1; i <= 12; i++) await touch('touchMove', 200 + i * 5, 560 - i * (i % 3 ? 12 : 11))
-  await touch('touchEnd')
-  expect(await t(page)).toBeGreaterThan(0.01)
-  await expect(page.getByRole('button', { name: 'Back to the path' })).toHaveCount(0)
+  const sky = page.getByTestId('sky')
+  await expect(sky).toHaveAttribute('data-level', '0')
+  const cdp = await page.context().newCDPSession(page)
+  const fingers = (type: 'touchStart' | 'touchMove', gap: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: 195 - gap, y: 400, id: 1 }, { x: 195 + gap, y: 400, id: 2 }] })
+  await fingers('touchStart', 30)
+  for (let gap = 34; gap <= 90; gap += 4) await fingers('touchMove', gap)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(sky).not.toHaveAttribute('data-level', '0')
+  await expect(page).toHaveURL('/')
 })
 
 test('a shaky tap still opens a star', async ({ page }) => {
   await page.goto('/')
-  const box = (await page.locator('[data-star="adam"] > span').last().boundingBox())!
+  await expect(page.locator('[data-star="adam"]')).toBeVisible()
+  const box = (await page.locator('[data-star="adam"] .label-name').boundingBox())!
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
   const touch = await finger(page)
   await touch('touchStart', x, y)
@@ -146,6 +154,7 @@ test('a shaky tap still opens a star', async ({ page }) => {
 
 test('a story steps to the next one, and Back returns to the sky', async ({ page }) => {
   await page.goto('/')
+  await expect(page.locator('[data-star="adam"]')).toBeVisible()
   await dock(page).getByRole('link', { name: /Adam/ }).tap()
   await page.getByRole('link', { name: 'Later: Idris (AS)' }).tap()
   await expect(page.locator('#who')).toHaveText('Idris (AS)')

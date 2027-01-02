@@ -9,4 +9,4 @@ export const STAR: Record<Person['kind'], { color: string; size: number }> = {
   family: { color: '#9fb0ff', size: 2.2 },
   forefather: { color: '#5fd0c4', size: 2 },
 }
-export const LAST_PROPHET = { color: '#ffd98f', size: 11 }
+export const LAST_PROPHET = { color: '#ffd98f', size: 8 }
