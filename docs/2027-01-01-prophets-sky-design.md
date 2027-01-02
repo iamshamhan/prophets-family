@@ -14,6 +14,8 @@ A free website that shows the family of the prophets, from Adam (AS) to Muhammad
 - A website first.
 - Space theme, top to bottom, stars joined by lines.
 - Click or zoom into a star to open the history and details.
+- Zoom has four steps. Zoomed out: the 25 prophets in one view, coming down from Adam (AS). Then the path with close family, then everyone, then a short line about each person. Zooming further opens the story.
+- A drawn tree and a chart of name cards were both tried in January 2027 and turned down. The star sky stays.
 - YouTube videos attached to each person.
 - Full 3D space.
 
@@ -68,22 +70,18 @@ The movement and phone rules below exist to handle C's weak points.
    Time rail: Adam ──●──────────────── Muhammad ﷺ
 ```
 
-- Changed 2027-01-02: the sky is laid out as a printed family chart. Time runs down from Adam (AS) to Muhammad ﷺ, prophets have numbered name cards, and lines are straight with right angles. Blue cards are Yaqub (AS) and his descendants. Pink lines are marriages. Stars and clouds stay behind it.
-- Zoom decides who is shown and how much is said:
-  1. The whole chart: only the 25 prophets.
-  2. Close family: their parents, wives and children, and Arabic names.
-  3. Everyone: the forefathers too.
-  4. Up close: a short description under each name. One more step opens the story.
+- Time runs downward. Branches spread out in depth and to the sides.
 - Prophets are large bright stars with names always visible when near. Family members and forefathers are smaller stars, with names appearing as you get closer.
 - Muhammad ﷺ is the brightest light, at the end of the journey.
 - Background stars are decoration, clearly dimmer, and cannot be clicked.
 
 ### Moving around
 
-- Scroll, pinch, or the + and - buttons move closer or further. Drag or swipe moves across the tree.
+- Scroll or swipe travels down a set path through time. This is the default, so nobody has to steer.
+- Drag looks around, within limits. Pinch, or the + and - buttons, moves closer or further.
 - Clicking a star flies to it and opens its story. Zooming right up to a star does the same.
 - Closing the story returns to where the visitor was.
-- The time rail, search and a "whole tree" button are always available.
+- The time rail, search and a "back to the path" button are always available.
 - "Light the path" makes a person's line back to Adam (AS) glow.
 - "Next" and "previous" in each story give a guided journey through the 25 prophets.
 

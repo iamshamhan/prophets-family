@@ -5,31 +5,30 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, ShaderMateria
 import { people } from '@/data/people'
 import { positions } from '@/lib/layout'
 import { tiers } from '@/lib/tiers'
+import { wholePositions } from '@/lib/whole'
 import { useSky } from '@/state/sky'
 import { shown } from './CameraRig'
-import { cards } from './Labels'
 import { LAST_PROPHET, STAR } from './theme'
 
 // Each star is a soft core with eight rays, after the eight-pointed star of Islamic pattern.
 const vertexShader = /* glsl */ `
-  attribute vec3 tint; attribute float size; attribute float phase; attribute float lit; attribute float tier;
-  uniform float uTime, uScale, uZoom, uLift;
+  attribute vec3 tint; attribute float size; attribute float phase; attribute float lit; attribute float tier; attribute vec3 whole;
+  uniform float uTime, uScale, uZoom, uOpen, uStretch;
   varying vec3 vTint; varying float vFade, vLit;
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec4 mv = modelViewMatrix * vec4(mix(whole * vec3(uStretch, 1.0, 1.0), position, uOpen), 1.0);
     float depth = -mv.z;
     vTint = tint; vLit = lit;
-    // Each step of zoom brings in more people. A lit path shows at every step.
-    vFade = max(lit, smoothstep(tier - 0.6, tier - 0.3, uZoom)) * smoothstep(0.5, 2.5, depth);
+    vFade = mix(1.0, 1.0 - smoothstep(26.0, 74.0, depth), uOpen) * smoothstep(0.5, 2.5, depth);
+    // Each step of zoom brings in more people. A lit path and an open story always show theirs.
+    vFade *= max(lit, smoothstep(tier - 0.6, tier - 0.3, uZoom));
     float breathe = 1.0 + 0.06 * sin(uTime * 1.3 + phase);
     gl_PointSize = min(size * (1.0 + lit * 0.45) * breathe * uScale / max(depth, 0.1), 640.0);
     gl_Position = projectionMatrix * mv;
-    // A prophet's star sits on the top edge of the name card.
-    if (tier < 0.5) gl_Position.y += uLift * gl_Position.w;
   }`
 const fragmentShader = /* glsl */ `
   varying vec3 vTint; varying float vFade, vLit;
-  float ray(vec2 p) { return exp(-abs(p.x) * 42.0) * exp(-abs(p.y) * 14.0); }
+  float ray(vec2 p) { return exp(-abs(p.x) * 42.0) * exp(-abs(p.y) * 8.0); }
   void main() {
     vec2 p = gl_PointCoord - 0.5;
     float r = length(p);
@@ -52,17 +51,18 @@ export function Stars() {
     const g = new BufferGeometry()
     const look = people.map(p => (p.id === 'muhammad' ? LAST_PROPHET : STAR[p.kind]))
     g.setAttribute('position', new BufferAttribute(new Float32Array(people.flatMap(p => positions[p.id])), 3))
+    g.setAttribute('whole', new BufferAttribute(new Float32Array(people.flatMap(p => wholePositions[p.id])), 3))
+    g.setAttribute('tier', new BufferAttribute(new Float32Array(people.map(p => tiers[p.id])), 1))
     g.setAttribute('tint', new BufferAttribute(new Float32Array(look.flatMap(l => new Color(l.color).toArray())), 3))
     g.setAttribute('size', new BufferAttribute(new Float32Array(look.map(l => l.size)), 1))
     g.setAttribute('phase', new BufferAttribute(new Float32Array(people.map((_, i) => i * 2.4)), 1))
-    g.setAttribute('tier', new BufferAttribute(new Float32Array(people.map(p => tiers[p.id])), 1))
     g.setAttribute('lit', new BufferAttribute(new Float32Array(people.length), 1))
     return g
   }, [])
 
   const material = useMemo(() => new ShaderMaterial({
     vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uZoom: { value: 0 }, uLift: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uZoom: { value: 1 }, uOpen: { value: 1 }, uStretch: { value: 1 } },
   }), [])
 
   useEffect(() => {
@@ -73,11 +73,11 @@ export function Stars() {
 
   useFrame(({ clock, camera }) => {
     material.uniforms.uTime.value = useSky.getState().reducedMotion ? 0 : clock.elapsedTime
-    // Seen from far away the stars shrink less than the tree does, so they still shine.
-    material.uniforms.uScale.value = (size.height * dpr * camera.projectionMatrix.elements[5]) / 2 * (shown.scale / 50) ** -0.6
+    material.uniforms.uScale.value = (size.height * dpr * camera.projectionMatrix.elements[5]) / 2
     material.uniforms.uZoom.value = shown.zoom
-    material.uniforms.uLift.value = (cards.half * 2) / size.height
+    material.uniforms.uOpen.value = shown.open
+    material.uniforms.uStretch.value = shown.stretch
   })
 
-  return <points geometry={geometry} material={material} frustumCulled={false} renderOrder={2} />
+  return <points geometry={geometry} material={material} frustumCulled={false} />
 }
