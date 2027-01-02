@@ -2,107 +2,53 @@ import { people } from '@/data/people'
 
 export type Vec3 = [number, number, number]
 
-// Set by hand: y falls with time. Ismail's line runs left, Ishaq's runs right.
-// A prophet's wives stand right under his name, and children under them. Parents stay above.
-const placed: Record<string, Vec3> = {
-  adam: [0, 0, 0],
-  hawwa: [0, -5.2, 0.5],
-  idris: [-3.8, -9, -3],
-  nuh: [0.6, -14, 1],
-  hud: [-4.4, -20, 2.5],
-  salih: [4.2, -24.5, -3],
-  sarah: [2.6, -37.8, 0],
-  hajar: [-2.6, -37.8, 0],
-  ibrahim: [0, -32.5, 0],
-  lut: [5.8, -34.6, 1],
+// Set by hand, as a family chart: Adam (AS) is at the top and y falls with time.
+// Ismail's line runs down the right side to Muhammad ﷺ. The children of Yaqub hang from a line down the middle.
+const LEFT = -12.4
+const RIGHT = 12.4
+const placed: Record<string, Vec3> = {}
+const put = (x: number, ys: Record<string, number>) => Object.entries(ys).forEach(([id, y]) => { placed[id] = [x, -y, 0] })
+put(0, { adam: 0, nuh: 5.2, ibrahim: 13.2, ishaq: 20.2, yaqub: 24, abdullah: 52.4, muhammad: 56.6 })
+put(LEFT, { idris: 3.4, lut: 13.2, ayyub: 24, 'al-yasa': 27.8, yunus: 31.6, shuayb: 36, 'dhul-kifl': 39.8 })
+put(-4.3, { yusuf: 27.8, harun: 31.6, ilyas: 35.4, zakariyya: 39.2, yahya: 43 })
+put(4.3, { musa: 31.6, dawud: 35.4, sulayman: 39.2, imran: 42, maryam: 44.6, isa: 47.5 })
+put(RIGHT, { ismail: 20.2 })
+put(-8.4, { hud: 9.8 })
+put(8.4, { salih: 9.8 })
+// A wife stands a little under her husband's name, to the side of the line that runs on to his children.
+put(4.4, { hawwa: 2.8, sarah: 15.8 })
+put(8.6, { hajar: 15.8 })
+put(5, { aminah: 52.4 })
 
-  ismail: [-4.6, -45, 2],
-  ishaq: [3.6, -47, -2],
-  yaqub: [5, -53, 0.5],
-  yusuf: [2, -58.5, 3],
-  ayyub: [5.4, -63.5, -3.5],
-  shuayb: [1.8, -68.5, -1],
-  harun: [5.2, -73.5, -1.5],
-  musa: [2.2, -78.5, 2],
-  'dhul-kifl': [5.4, -83.5, -4],
-  dawud: [2.6, -88.5, 1.5],
-  sulayman: [5, -94, 3],
-  ilyas: [1.8, -99, -2],
-  'al-yasa': [5.2, -104, 1],
-  yunus: [2, -109, 4],
-  imran: [5.4, -111.5, -2.5],
-  zakariyya: [1.8, -115, -1],
-  maryam: [5.2, -118, 0.5],
-  yahya: [1.8, -121.5, 2],
-  isa: [5, -127, 1],
+const line = people.filter(p => p.kind === 'forefather' && p.id !== 'abdullah') // Adnan first
+line.forEach((p, i) => { placed[p.id] = [RIGHT, -24.4 - (24.4 * i) / (line.length - 1), 0] })
 
-  aminah: [3.2, -133, 1],
-  muhammad: [0, -141.5, 2],
-}
-
-const line = people.filter(p => p.kind === 'forefather') // Adnan first, Abdullah last
-line.forEach((p, i) => {
-  const k = i / (line.length - 1)
-  placed[p.id] = [-5.6 + 3.4 * k ** 3 + Math.sin(i * 0.9) * 0.9, -53 - 4 * i, Math.cos(i * 0.7) * 2.6 - 0.5]
-})
-
-// The household stands in rows under the name of Muhammad ﷺ: three of his wives, then two of his children.
-// Khadijah and Mariyah are in the lowest row of the three, nearest to their own children.
+// The household of Muhammad ﷺ is under his name: three rows of wives, then two of children.
+// Khadijah and Mariyah are in the lowest row of the three, above their own children.
+const COLUMNS = [-6.5, -2.2, 2.2, 6.5]
 const wives = people.filter(p => p.spouses.includes('muhammad') && p.id !== 'khadijah').map(p => p.id)
 wives.splice(9, 0, 'khadijah')
 wives.push('mariyah')
-const children = people.filter(p => p.parents.some(l => l.id === 'muhammad')).map(p => p.id)
-const under = placed.muhammad[1] - 5.6
-const rows: [ids: string[], y: number, xs: number[]][] = [
-  [wives.slice(0, 4), under, [-6.5, -1.95, 2.35, 6.5]],
-  [wives.slice(4, 8), under - 5.4, [-6.5, -1.95, 2.35, 6.5]],
-  [wives.slice(8), under - 10.8, [-6.5, -1.95, 2.35, 6.5]],
-  [children.slice(0, 4), under - 16.2, [-6.5, -1.95, 2.35, 6.5]],
-  [children.slice(4), under - 21.6, [-4.4, 0, 4.4]],
-]
-rows.forEach(([ids, y, xs]) => ids.forEach((id, i) => { placed[id] = [xs[i], y, 1.4 - Math.abs(xs[i]) * 0.35] }))
+wives.forEach((id, i) => { placed[id] = [COLUMNS[i % 4], placed.muhammad[1] - 5.6 - 4.4 * Math.floor(i / 4), 0] })
+const under = placed.mariyah[1]
+people.filter(p => p.parents.some(l => l.id === 'muhammad')).map(p => p.id)
+  .forEach((id, i) => { placed[id] = i < 3 ? [COLUMNS[i], under - 5.2, 0] : i < 6 ? [[-4.35, 0, 4.35][i - 3], under - 9, 0] : [COLUMNS[3], under - 5.2, 0] })
 
 export const positions: Record<string, Vec3> = placed
 
-const TOP = placed.adam[1]
-/** The path runs on past Muhammad ﷺ, down to the last row of his household. */
-const BOTTOM = Math.min(...Object.values(placed).map(p => p[1]))
-export const DEPTH = TOP - BOTTOM
-const STEPS = 12
-const stop = (i: number): Vec3 => {
-  const k = i / STEPS
-  const sway = Math.sin(Math.min(1, Math.max(0, k)) * Math.PI) // no sway at either end
-  return [Math.sin(k * 9) * 0.9 * sway, TOP - DEPTH * k, Math.cos(k * 7) * 1.2 * sway]
+/** From Adam (AS) at 0 down to Muhammad ﷺ, so this is a negative number. */
+export const HEIGHT = placed.muhammad[1]
+/** How far his household reaches below Muhammad ﷺ. */
+export const HOUSEHOLD = HEIGHT - Math.min(...Object.values(placed).map(p => p[1]))
+
+/** How far down the chart a star is: 0 at Adam (AS), 1 at Muhammad ﷺ, and more for his household. */
+export const tFor = (id: string) => positions[id][1] / HEIGHT || 0
+
+/** The 25 prophets in order. */
+export const stops = people.filter(p => p.kind === 'prophet').map(p => p.id)
+
+/** The one of these people nearest to a place on the tree. */
+export const nearest = (ids: string[], x: number, y: number) => {
+  const far = (id: string) => Math.hypot(positions[id][0] - x, positions[id][1] - y)
+  return ids.reduce((best, id) => (far(id) < far(best) ? id : best))
 }
-const bends = Array.from({ length: STEPS + 3 }, (_, i) => stop(i - 1))
-
-const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
-
-export function travelPoint(t: number): Vec3 {
-  // A Catmull-Rom curve by hand: three.js is large, and the page should be usable before it arrives.
-  const at = clamp01(t) * STEPS
-  const i = Math.min(STEPS - 1, Math.floor(at))
-  const u = at - i
-  const [a, b, c, d] = bends.slice(i, i + 4)
-  return [0, 1, 2].map(n =>
-    b[n] + 0.5 * u * (c[n] - a[n] + u * (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n] + u * (3 * (b[n] - c[n]) + d[n] - a[n])))) as Vec3
-}
-
-const SAMPLES = Array.from({ length: 801 }, (_, i) => travelPoint(i / 800))
-
-/** The point on the path level with this star. */
-export function tFor(id: string): number {
-  const y = positions[id][1]
-  let best = 0
-  SAMPLES.forEach((s, i) => {
-    if (Math.abs(s[1] - y) < Math.abs(SAMPLES[best][1] - y)) best = i
-  })
-  return best / 800
-}
-
-/** The 25 prophets in order, with their place on the path. */
-export const stops = people.filter(p => p.kind === 'prophet').map(p => ({ id: p.id, t: tFor(p.id) }))
-
-/** Index of the prophet nearest to this point on the path. */
-export const nearestStop = (t: number) =>
-  stops.reduce((best, stop, i) => (Math.abs(stop.t - t) < Math.abs(stops[best].t - t) ? i : best), 0)

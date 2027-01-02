@@ -14,9 +14,11 @@ A free website that shows the family of the prophets, from Adam (AS) to Muhammad
 - A website first.
 - Space theme, top to bottom, stars joined by lines.
 - Click or zoom into a star to open the history and details.
-- Zoom has four steps. Zoomed out: the 25 prophets in one view, coming down from Adam (AS). Then the path with close family, then everyone, then a short line about each person. Zooming further opens the story.
-- A prophet's wives stand right under his name, marked "Wife", and his children under them. Parents stay above. The path runs on past Muhammad ﷺ to the last row of his household.
-- A drawn tree and a chart of name cards were both tried in January 2027 and turned down. The star sky stays.
+- The tree is laid out as a family chart with straight lines, on the star sky. People are stars with plain names, not boxes.
+- Each relationship has its own line, and the relationship is written on it.
+- Zoom has four steps. Zoomed out: the 25 prophets in one view. Then close family, then everyone, then a short line about each person. Zooming further opens the story.
+- A prophet's wives are under his name and his children under them.
+- Turned down in January 2027: a drawn tree with leaves, name cards in boxes, and thin curved lines that were hard to see.
 - YouTube videos attached to each person.
 - Full 3D space.
 
@@ -88,11 +90,14 @@ The movement and phone rules below exist to handle C's weak points.
 
 ### Lines
 
-| Line | Meaning |
-|---|---|
-| Solid | Direct parent and child |
-| Dotted | Descent with generations missing, or names not certain. Tapping it explains why |
-| No line | Place in the family not established. Placed by approximate era, with a note |
+| Line | Meaning | Word on it |
+|---|---|---|
+| Solid green | Father and child | Son or Daughter |
+| Dashed blue | Mother and child | Mother |
+| Double pink | Husband and wife | Wife |
+| Long orange dashes | Other relatives | Brothers, Nephew |
+| Dotted green | Descent with generations missing, or names not certain. Tapping the word explains why | Descendant |
+| No line | Place in the family not established. Placed by approximate era, with a note | |
 
 ## Who is included
 

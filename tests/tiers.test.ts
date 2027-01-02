@@ -1,8 +1,7 @@
-import { links } from '@/components/sky/links'
+import { branchWords, links, stretches } from '@/components/sky/links'
 import { people } from '@/data/people'
 import { positions } from '@/lib/layout'
 import { levelOf, tiers } from '@/lib/tiers'
-import { wholePositions } from '@/lib/whole'
 
 const at = (tier: number) => people.filter(p => tiers[p.id] === tier).map(p => p.id)
 
@@ -25,14 +24,50 @@ test('each line starts and ends at its own people', () => links.forEach(l => {
   expect(gap(l.points[0], l.from), `${l.from}>${l.to} start`).toBeLessThan(0.01)
   expect(gap(l.points[l.points.length - 1], l.to), `${l.from}>${l.to} end`).toBeLessThan(0.01)
 }))
-test('seen whole, no line runs through a prophet who is not on it', () => links.filter(l => l.tier === 0).forEach(l =>
+test('no line of descent runs through a prophet who is not on it', () => links.filter(l => l.carries).forEach(l =>
   at(0).filter(id => id !== l.from && id !== l.to).forEach(id => {
-    const [x, y] = wholePositions[id]
-    l.whole.slice(1).forEach((b, i) => {
-      const a = l.whole[i]
+    const [x, y] = positions[id]
+    l.points.slice(1).forEach((b, i) => {
+      const a = l.points[i]
       const long = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1
       const k = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / long))
       const gap = Math.hypot(a[0] + (b[0] - a[0]) * k - x, a[1] + (b[1] - a[1]) * k - y)
-      expect(gap, `${l.from}>${l.to} near ${id}`).toBeGreaterThan(0.5)
+      expect(gap, `${l.from}>${l.to} near ${id}`).toBeGreaterThan(1)
     })
   })))
+
+test('each relationship has its own kind of line, and uncertain descent is never drawn as certain', () => {
+  const kind = (from: string, to: string) => links.filter(l => l.from === from && l.to === to).map(l => l.kind)
+  expect(kind('ibrahim', 'ismail')).toEqual(['father'])
+  expect(kind('hajar', 'ismail')).toEqual(['mother'])
+  expect(kind('maryam', 'isa')).toEqual(['mother'])
+  expect(kind('adam', 'hawwa')).toEqual(['wife'])
+  expect(kind('ismail', 'adnan')).toEqual(['descent'])
+  people.forEach(p => p.parents.filter(l => l.certainty === 'dotted').forEach(l => expect(kind(l.id, p.id)).toEqual(['descent'])))
+  // Scholars differ on whether Mariyah is counted among his wives, so no line says so.
+  expect(kind('muhammad', 'mariyah')).toEqual([])
+})
+test('the word on each line says who that person is', () => {
+  const word = (to: string) => links.filter(l => l.to === to && l.word).map(l => l.word!.text)
+  expect(word('ismail').sort()).toEqual(['Mother', 'Son'])
+  expect(word('fatimah')).toEqual(['Daughter'])
+  expect(word('maryam')).toEqual(['Daughter'])
+  expect(word('isa')).toEqual(['Son'])
+  expect(word('khadijah')).toEqual(['Wife'])
+  for (const l of links) if (l.kind === 'descent') expect(l.word!.text).toBe('Descendant')
+  people.filter(p => /^A daughter/.test(p.short)).forEach(p => expect(word(p.id), p.id).toContain('Daughter'))
+  people.filter(p => /^A son/.test(p.short)).forEach(p => expect(word(p.id), p.id).toContain('Son'))
+  expect(branchWords.every(w => w.text === 'Descendants')).toBe(true)
+})
+test('no line to a child of Muhammad runs through a wife', () => {
+  const wives = people.filter(p => p.spouses.includes('muhammad'))
+  stretches(links.filter(l => l.from === 'muhammad' && l.kind === 'father')).forEach(([a, b]) => wives.forEach(w => {
+    const [x, y] = positions[w.id]
+    const inside = x > Math.min(a[0], b[0]) - 1 && x < Math.max(a[0], b[0]) + 1 && y > Math.min(a[1], b[1]) - 0.1 && y < Math.max(a[1], b[1]) + 0.1
+    expect(inside, w.id).toBe(false)
+  }))
+})
+test('lines that run together are drawn once', () => {
+  const trunk = stretches(links.filter(l => l.from === 'muhammad' && l.kind === 'wife')).filter(([a, b]) => a[0] === 0 && b[0] === 0)
+  expect(trunk).toHaveLength(1)
+})
