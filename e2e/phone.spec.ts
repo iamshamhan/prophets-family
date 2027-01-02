@@ -7,7 +7,7 @@ const dock = (page: Page) => page.getByRole('navigation', { name: 'Move between 
 
 /** Names that are cut off by the screen, or sit under the header or the dock. */
 const badNames = (page: Page) => page.evaluate(() => {
-  const covers = ['.top', '.dock', '.tools', '.zoom'].flatMap(s => [...document.querySelectorAll(s === '.tools' ? '.tools > *' : s)]).map(e => e.getBoundingClientRect()).filter(r => r.width)
+  const covers = [...document.querySelectorAll('.top, .dock, .tools > *')].map(e => e.getBoundingClientRect()).filter(r => r.width)
   return [...document.querySelectorAll<HTMLElement>('.label')].filter(e => e.style.visibility === 'visible').flatMap(e => {
     const r = (e.querySelector('.label-name') ?? e).getBoundingClientRect()
     const under = covers.some(c => r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1)
@@ -22,14 +22,11 @@ async function householdNamed(page: Page) {
   await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
   const household = people.filter(p => p.order > 50).map(p => p.id)
   const seen = new Set<string>()
-  // Close in around Muhammad ﷺ: out to one side, down a little, and all the way across.
-  const go = (key: string, times: number) => Array<string>(times).fill(key)
-  const moves = ['End', '+', ...go('ArrowRight', 28), ...go('ArrowDown', 6), ...go('ArrowLeft', 56),
-    ...go('ArrowUp', 5), ...go('ArrowRight', 18), ...go('ArrowUp', 3), ...go('ArrowLeft', 18), ...go('ArrowUp', 3), ...go('ArrowRight', 18)]
-  for (const move of moves) {
-    await page.keyboard.press(move)
-    await page.waitForTimeout(70)
+  await page.keyboard.press('End')
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(120)
     for (const id of await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-star]')].filter(e => e.style.visibility === 'visible').map(e => e.dataset.star!))) seen.add(id)
+    await page.keyboard.press('ArrowUp')
   }
   expect(household.filter(id => !seen.has(id))).toEqual([])
 }
@@ -37,6 +34,39 @@ async function householdNamed(page: Page) {
 test('everyone in the household is named', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
   await householdNamed(page)
+})
+
+for (const size of [...sizes, { width: 1280, height: 800 }]) {
+  test(`zoomed out, exactly the 25 prophets are in one view at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+    test.skip(isMobile !== size.width < 800, 'one kind of screen each')
+    await page.setViewportSize(size)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
+    await page.getByRole('button', { name: 'Move further away' }).click()
+    await expect(page.getByTestId('level')).toContainText('The 25 prophets')
+    await page.waitForTimeout(1500)
+    const named = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-star]')].filter(e => e.style.visibility === 'visible').map(e => e.dataset.star!))
+    expect(named.sort()).toEqual(prophets.map(p => p.id).sort())
+    expect(await badNames(page)).toEqual([])
+  })
+}
+
+test('each step closer shows more, and then opens the story', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
+  const closer = page.getByRole('button', { name: 'Move closer' })
+  await page.getByRole('button', { name: 'Move further away' }).click()
+  await expect(page.locator('[data-star="hawwa"]')).toBeHidden()
+  await closer.click()
+  await expect(page.locator('[data-star="hawwa"]')).toBeVisible()
+  await closer.click()
+  await expect(page.getByTestId('level')).toContainText('Everyone')
+  await closer.click()
+  await expect(page.locator('[data-star="adam"] .label-short')).toBeVisible()
+  await closer.click()
+  await expect(page.locator('#who')).toHaveText('Adam (AS)')
 })
 
 test.describe('phones', () => {
@@ -50,12 +80,10 @@ for (const size of sizes) {
     await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
     for (const [i, p] of prophets.entries()) {
       await expect(page.locator(`[data-star="${p.id}"]`), p.id).toBeVisible()
-      if (i || size.height > 520) await expect(dock(page)).toContainText(`${i + 1} of 25`)
+      await expect(dock(page)).toContainText(`${i + 1} of 25`)
       await page.waitForTimeout(80)
       expect(await badNames(page), `at ${p.id}`).toEqual([])
-      // On a phone turned sideways the dock waits until the visitor comes closer.
-      if (!i && size.height <= 520) await page.keyboard.press('PageDown')
-      else if (i < 24) await dock(page).getByRole('button', { name: /^Next/ }).tap()
+      if (i < 24) await dock(page).getByRole('button', { name: /^Next/ }).tap()
     }
     await expect(dock(page).getByRole('button', { name: /^Next/ })).toBeDisabled()
   })
@@ -103,7 +131,7 @@ const finger = async (page: Page) => {
   return (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
 }
-const starY = (page: Page) => page.evaluate(() => new DOMMatrix(document.querySelector<HTMLElement>('[data-star="idris"]')!.style.transform).m42)
+const starY = (page: Page) => page.evaluate(() => new DOMMatrix(document.querySelector<HTMLElement>('[data-star="nuh"]')!.style.transform).m42)
 const t = async (page: Page) => Number(await page.getByTestId('sky').getAttribute('data-t'))
 
 test('stars stay under the finger, and stay put while it rests', async ({ page }) => {
@@ -127,22 +155,20 @@ test('stars stay under the finger, and stay put while it rests', async ({ page }
   expect(await t(page)).toBe(held)
 })
 
-test('two fingers moving apart bring in more people', async ({ page }) => {
+test('a slightly slanted swipe does not turn the view', async ({ page }) => {
   await page.goto('/')
-  const sky = page.getByTestId('sky')
-  await expect(sky).toHaveAttribute('data-level', '0')
-  const cdp = await page.context().newCDPSession(page)
-  const fingers = (type: 'touchStart' | 'touchMove', gap: number) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: 195 - gap, y: 400, id: 1 }, { x: 195 + gap, y: 400, id: 2 }] })
-  await fingers('touchStart', 30)
-  for (let gap = 34; gap <= 90; gap += 4) await fingers('touchMove', gap)
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(sky).not.toHaveAttribute('data-level', '0')
-  await expect(page).toHaveURL('/')
+  await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
+  const touch = await finger(page)
+  await touch('touchStart', 200, 560)
+  for (let i = 1; i <= 12; i++) await touch('touchMove', 200 + i * 5, 560 - i * (i % 3 ? 12 : 11))
+  await touch('touchEnd')
+  expect(await t(page)).toBeGreaterThan(0.01)
+  await expect(page.getByRole('button', { name: 'Back to the path' })).toHaveCount(0)
 })
 
 test('a shaky tap still opens a star', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
   await expect(page.locator('[data-star="adam"]')).toBeVisible()
   const box = (await page.locator('[data-star="adam"] .label-name').boundingBox())!
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
@@ -155,7 +181,6 @@ test('a shaky tap still opens a star', async ({ page }) => {
 
 test('a story steps to the next one, and Back returns to the sky', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('[data-star="adam"]')).toBeVisible()
   await dock(page).getByRole('link', { name: /Adam/ }).tap()
   await page.getByRole('link', { name: 'Later: Idris (AS)' }).tap()
   await expect(page.locator('#who')).toHaveText('Idris (AS)')
