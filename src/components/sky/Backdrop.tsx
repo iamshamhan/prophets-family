@@ -124,7 +124,7 @@ export function Backdrop({ stars, glow }: { stars: number; glow: Quality['glow']
     const tints = ['#8fa4ff', '#ffffff', '#ffe2b8', '#9fe0dc'].map(c => new Color(c))
     for (let i = 0; i < stars; i++) {
       // All behind the tree, so none is mistaken for a person.
-      position.push((random() - 0.5) * 420, 20 + (random() - 0.5) * 260, -12 - random() * 100)
+      position.push((random() - 0.5) * 420, -26 + (random() - 0.5) * 260, -12 - random() * 100)
       const c = tints[Math.floor(random() * tints.length)]
       const dim = 0.16 + random() ** 3 * 0.7
       color.push(c.r * dim, c.g * dim, c.b * dim)

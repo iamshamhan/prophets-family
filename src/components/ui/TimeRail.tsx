@@ -6,7 +6,7 @@ import { useSky } from '@/state/sky'
 
 const stops = people.filter(p => p.kind === 'prophet')
 
-/** One mark for each prophet, from Adam (AS) at the bottom to Muhammad ﷺ at the top, like the tree. */
+/** One mark for each prophet, from Adam (AS) at the top to Muhammad ﷺ at the bottom, like the chart. */
 export function TimeRail() {
   const current = useSky(s => s.here)
   return (

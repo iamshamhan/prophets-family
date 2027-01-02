@@ -50,6 +50,12 @@ export function Controls() {
         <p className="by-mouse">Scroll or press + to come closer and see more people. Drag to move. Choose a name to open its story.</p>
         <p className="by-touch">Pinch or tap + to see more people</p>
       </div>}
+      {!focused && <ul className="key" aria-label="What the lines and colours mean">
+        <li><i className="solid" />Parent and child</li>
+        <li><i className="marriage" />Marriage</li>
+        <li><i className="dots" />Names between not certain</li>
+        <li><i className="israel" /><span>Yaqub <small>(AS)</small> and his line</span></li>
+      </ul>}
       <div className="tools">
         {lit && (
           <p className="chip">Path of {nameOf(lit)} <button type="button" onClick={clearPath}>Clear</button></p>

@@ -22,9 +22,10 @@ async function householdNamed(page: Page) {
   await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
   const household = people.filter(p => p.order > 50).map(p => p.id)
   const seen = new Set<string>()
-  // Close in at the top of the tree: out to one side, down a little, and all the way across.
+  // Close in around Muhammad ﷺ: out to one side, down a little, and all the way across.
   const go = (key: string, times: number) => Array<string>(times).fill(key)
-  const moves = ['End', '+', ...go('ArrowRight', 28), ...go('ArrowDown', 4), ...go('ArrowLeft', 56), ...go('ArrowDown', 3), ...go('ArrowRight', 20)]
+  const moves = ['End', '+', ...go('ArrowRight', 28), ...go('ArrowDown', 6), ...go('ArrowLeft', 56),
+    ...go('ArrowUp', 5), ...go('ArrowRight', 18), ...go('ArrowUp', 3), ...go('ArrowLeft', 18), ...go('ArrowUp', 3), ...go('ArrowRight', 18)]
   for (const move of moves) {
     await page.keyboard.press(move)
     await page.waitForTimeout(70)
@@ -53,7 +54,7 @@ for (const size of sizes) {
       await page.waitForTimeout(80)
       expect(await badNames(page), `at ${p.id}`).toEqual([])
       // On a phone turned sideways the dock waits until the visitor comes closer.
-      if (!i && size.height <= 520) await page.keyboard.press('PageUp')
+      if (!i && size.height <= 520) await page.keyboard.press('PageDown')
       else if (i < 24) await dock(page).getByRole('button', { name: /^Next/ }).tap()
     }
     await expect(dock(page).getByRole('button', { name: /^Next/ })).toBeDisabled()
@@ -102,7 +103,7 @@ const finger = async (page: Page) => {
   return (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
 }
-const starY = (page: Page) => page.evaluate(() => new DOMMatrix(document.querySelector<HTMLElement>('[data-star="nuh"]')!.style.transform).m42)
+const starY = (page: Page) => page.evaluate(() => new DOMMatrix(document.querySelector<HTMLElement>('[data-star="idris"]')!.style.transform).m42)
 const t = async (page: Page) => Number(await page.getByTestId('sky').getAttribute('data-t'))
 
 test('stars stay under the finger, and stay put while it rests', async ({ page }) => {
@@ -111,11 +112,11 @@ test('stars stay under the finger, and stay put while it rests', async ({ page }
   await page.waitForTimeout(2000)
   const before = await starY(page)
   const touch = await finger(page)
-  await touch('touchStart', 200, 400)
+  await touch('touchStart', 200, 560)
   // The first step only passes the tap limit; the sky follows from there.
-  for (let y = 420; y <= 560; y += 10) { await touch('touchMove', 200, y); await page.waitForTimeout(16) }
+  for (let y = 540; y >= 400; y -= 10) { await touch('touchMove', 200, y); await page.waitForTimeout(16) }
   await page.waitForTimeout(400)
-  const moved = (await starY(page)) - before
+  const moved = before - (await starY(page))
   expect(moved).toBeGreaterThan(115)
   expect(moved).toBeLessThan(165)
   const held = await t(page)

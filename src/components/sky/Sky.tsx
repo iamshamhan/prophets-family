@@ -15,7 +15,6 @@ import { Labels } from './Labels'
 import { Lines } from './Lines'
 import { Stars } from './Stars'
 import { NIGHT } from './theme'
-import { Tree } from './Tree'
 
 const idFrom = (path: string) => path.match(/^\/p\/([a-z-]+)\/?$/)?.[1] ?? null
 
@@ -133,7 +132,7 @@ function useInput(root: React.RefObject<HTMLDivElement | null>) {
       const beside = (by: number) => () => { const id = stops[stops.indexOf(s.here) + by]; if (id) s.moveTo(id) }
       const act: Record<string, () => void> = {
         ArrowDown: () => dragBy(0, -60), ArrowUp: () => dragBy(0, 60), ArrowLeft: () => dragBy(60, 0), ArrowRight: () => dragBy(-60, 0),
-        PageUp: beside(1), PageDown: beside(-1), Home: () => s.moveTo(stops[0]), End: () => s.moveTo(stops[stops.length - 1]),
+        PageDown: beside(1), PageUp: beside(-1), Home: () => s.moveTo(stops[0]), End: () => s.moveTo(stops[stops.length - 1]),
         '+': () => s.stepZoom(1), '=': () => s.stepZoom(1), '-': () => s.stepZoom(-1), '0': s.wholeTree,
       }
       if (act[e.key]) { e.preventDefault(); stopFling(); act[e.key]() }
@@ -225,8 +224,7 @@ export default function Sky({ onLost, covered }: { onLost: () => void; covered: 
           <Backdrop stars={quality.stars} glow={quality.glow} />
           <CameraRig tree={tree} />
           <group ref={tree}>
-            <Tree />
-            <Lines bold={quality.glow === 'baked'} />
+            <Lines />
             <Stars />
           </group>
         </Canvas>

@@ -7,7 +7,7 @@ test('a star opens its story, and closing returns to the same place', async ({ p
   const star = page.locator('[data-star="ibrahim"]')
   await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
   await page.keyboard.press('+')
-  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
   await expect(star).toBeVisible()
   const before = await t(page)
   await star.click()
