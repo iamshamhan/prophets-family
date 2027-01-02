@@ -11,14 +11,15 @@ const HALF_TAN = Math.tan((FOV * Math.PI) / 360)
 export const MAX_ZOOM = 3.4
 
 // The whole tree, with room for the names at its edges.
-const BOX = { left: -16, right: 16, bottom: -3, top: 47 }
+const BOX = { left: -17, right: 17, bottom: -51.8, top: 2.1 }
 const WIDTH = BOX.right - BOX.left
 const TALL = BOX.top - BOX.bottom
-const MIDDLE = (BOX.top + BOX.bottom) / 2
+// The household of Muhammad ﷺ stands below him, and only comes into reach when closer in.
+const BELOW = 8
 
 /** Strips of the screen kept for the header, the title and the dock. */
 const insets = ({ w, h }: Frame) =>
-  h <= 520 ? { top: 62, bottom: 3, side: 10 } : w <= 700 ? { top: h < 700 ? 66 : 92, bottom: 76, side: 4 } : { top: 82, bottom: 20, side: 50 }
+  h <= 520 ? { top: 62, bottom: 3, side: 10 } : w <= 700 ? { top: h < 700 ? 64 : 92, bottom: 76, side: 4 } : { top: 82, bottom: 20, side: 50 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -58,8 +59,10 @@ export function keepInView(frame: Frame, { x, t, zoom }: Place): Place {
   // How far past the edge the view may go: enough to bring the outermost people well in from the side.
   const free = (size: number, view: number, past: number) => Math.max(0, size / 2 - (view / 2) * (1 - past * Math.min(1, zoom)))
   const fx = zoom ? free(WIDTH, w / scale / stretch, 0.8) : 0
-  const fy = zoom ? free(TALL, h / scale, 0.5) : 0
-  return { x: fx ? clamp(x, -fx, fx) : 0, t: clamp(t * HEIGHT, MIDDLE - fy, MIDDLE + fy) / HEIGHT, zoom }
+  const below = BELOW * Math.min(1, zoom)
+  const middle = (BOX.top + BOX.bottom - below) / 2
+  const fy = zoom ? free(TALL + below, h / scale, 0.5) : 0
+  return { x: fx ? clamp(x, -fx, fx) : 0, t: clamp(t * HEIGHT, middle - fy, middle + fy) / HEIGHT, zoom }
 }
 
 /** Zoom while the point under the finger or mouse stays where it is. `at` is in screen pixels. */

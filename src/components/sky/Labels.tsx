@@ -3,14 +3,19 @@ import Link from 'next/link'
 import { useLayoutEffect } from 'react'
 import { type PerspectiveCamera, Vector3 } from 'three'
 import { people, personById } from '@/data/people'
-import { positions } from '@/lib/layout'
+import type { Person } from '@/data/schema'
+import { pathToAdam } from '@/lib/graph'
+import { positions, stops } from '@/lib/layout'
 import { levelOf, tiers } from '@/lib/tiers'
 import { useSky } from '@/state/sky'
 import { Opening } from '../ui/Opening'
 import { links } from './links'
 
 type Spot = {
-  at: Vector3; tier: number; rank: number; el: HTMLElement | null; w: number; h: number; id?: string; mark: boolean; shown?: boolean; style?: string
+  at: Vector3; tier: number; rank: number; el: HTMLElement | null; w: number; h: number
+  /** From the top of the button to the middle of the name card, for those who have one. */
+  middle?: number
+  id?: string; mark: boolean; shown?: boolean; style?: string
 }
 const spots = new Map<string, Spot>()
 
@@ -33,14 +38,23 @@ const attach = (id: string) => (el: HTMLElement | null) => {
   spot.h = el?.offsetHeight ?? 0
 }
 
+/** Half the height of a prophet's card, in pixels. */
+export const cards = { half: 15 }
+
 type Box = [left: number, top: number, right: number, bottom: number]
 const EDGE = 6
 
 /** Everything that stands over the sky, measured where it really is. */
 let covers: Box[] = []
 function measure() {
-  ordered.forEach(s => s.el && ([s.w, s.h] = [s.el.offsetWidth, s.el.offsetHeight]))
-  covers = [...document.querySelectorAll('.top, .dock, .zoom, .pill, .chip, .intro:not(.gone) > *')]
+  ordered.forEach(s => {
+    if (!s.el) return
+    ;[s.w, s.h] = [s.el.offsetWidth, s.el.offsetHeight]
+    const card = s.el.querySelector<HTMLElement>('.card')
+    s.middle = card ? card.offsetTop + card.offsetHeight / 2 : 0
+    if (card && s.id === 'adam') cards.half = card.offsetHeight / 2
+  })
+  covers = [...document.querySelectorAll('.top, .dock, .zoom, .pill, .chip, .key, .intro:not(.gone) > *')]
     .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => [r.left, r.top, r.right, r.bottom])
   const rail = document.querySelector('.rail a')?.getBoundingClientRect()
   if (rail?.width) covers.push([0, 84, rail.left + 24, window.innerHeight])
@@ -60,7 +74,7 @@ if (typeof document !== 'undefined') {
 export function placeLabels(camera: PerspectiveCamera, width: number, height: number, zoom: number, stretch: number) {
   const { focused, here } = useSky.getState()
   const level = levelOf(zoom)
-  const lift = level > 1 ? 22 : level ? 17 : height <= 520 ? 6 : width <= 700 ? 9 : 13 // how much of the button is above the middle of the star
+  const star = level ? 17 : 9 // how much of a star's button is above its middle
   const taken: Box[] = []
   // The prophet named in the dock always keeps its name.
   const first = spots.get(focused ?? here)!
@@ -71,11 +85,13 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     p.project(camera)
     const x = (p.x * 0.5 + 0.5) * width
     const y = (-p.y * 0.5 + 0.5) * height
-    const top = s.mark ? y - s.h / 2 : y - lift
+    const top = s.mark ? y - s.h / 2 : y - (s.middle || star)
     // Near an edge, slide the name back in so that it is never cut off.
     const left = x > 0 && x < width ? Math.min(width - s.w - EDGE, Math.max(EDGE, x - s.w / 2)) : x - s.w / 2
     const box: Box = [left, top, left + s.w, top + s.h]
-    const seen = (s.tier <= level || s.id === focused) && p.z < 1 && box[0] >= 0 && box[2] <= width && box[3] > 0 && top < height
+    // A card slid too far would stand over someone else's line.
+    const astray = !!s.middle && Math.abs(left + s.w / 2 - x) > s.w * 0.3
+    const seen = !astray && (s.tier <= level || s.id === focused) && p.z < 1 && box[0] >= 0 && box[2] <= width && box[3] > 0 && top < height
     const hits = (slack: number) => (b: Box) =>
       box[0] + slack < b[2] && box[2] - slack > b[0] && box[1] + slack < b[3] && box[3] - slack > b[1]
     // A name already showing may touch its neighbour a little, so names don't flicker while moving.
@@ -86,13 +102,13 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     if (!show && !s.shown && !seen) return
     s.shown = show
     const transform = `translate3d(${box[0].toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-    const star = `${(x - box[0]).toFixed(0)}px`
-    const style = `${transform} ${show} ${star}`
+    const across = `${(x - box[0]).toFixed(0)}px`
+    const style = `${transform} ${show} ${across}`
     if (style === s.style) return
     s.style = style
     s.el.style.transform = transform
     s.el.style.opacity = show ? '1' : '0'
-    s.el.style.setProperty('--star', star)
+    s.el.style.setProperty('--star', across)
     s.el.style.visibility = show ? 'visible' : 'hidden'
   }
   place(first)
@@ -103,6 +119,12 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
 const first = (name: string) => name.split(/ (?:bint|ibn) /)[0]
 const shared = new Set(people.map(q => first(q.name)).filter((n, i, all) => all.indexOf(n) !== i))
 const skyName = (person: { name: string }) => (shared.has(first(person.name)) ? person.name : first(person.name))
+
+const Name = ({ person }: { person: Person }) =>
+  <span className="label-name">{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
+
+/** Yaqub (AS), also called Israil, and the prophets who descend from him. */
+const inIsrael = new Set(stops.filter(id => pathToAdam(id)?.includes('yaqub')))
 
 export function Labels() {
   const litPath = useSky(s => s.litPath)
@@ -120,8 +142,13 @@ export function Labels() {
           data-star={person.id} data-lit={litPath.includes(person.id) || undefined} data-near={near === person.id || undefined} data-open={focused === person.id || undefined}
           aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}`}
         >
-          {person.kind === 'prophet' && <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>}
-          <span className="label-name">{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
+          {person.kind === 'prophet' ? (
+            <span className="card" data-line={inIsrael.has(person.id) ? 'israel' : undefined}>
+              <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>
+              <Name person={person} />
+              <i className="number" aria-hidden="true">{stops.indexOf(person.id) + 1}</i>
+            </span>
+          ) : <Name person={person} />}
           <span className="label-short" aria-hidden="true">{person.short}</span>
           <Opening />
         </Link>

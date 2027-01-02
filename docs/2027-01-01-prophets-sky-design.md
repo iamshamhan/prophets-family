@@ -68,9 +68,9 @@ The movement and phone rules below exist to handle C's weak points.
    Time rail: Adam ──●──────────────── Muhammad ﷺ
 ```
 
-- Changed 2027-01-02: seen whole, the sky is a tree. Adam (AS) is at the root, time runs upward, the trunk parts at Ibrahim (AS), and Muhammad ﷺ is at the top. The bark and leaves are decoration; the solid and dotted lines on top still say what is certain.
+- Changed 2027-01-02: the sky is laid out as a printed family chart. Time runs down from Adam (AS) to Muhammad ﷺ, prophets have numbered name cards, and lines are straight with right angles. Blue cards are Yaqub (AS) and his descendants. Pink lines are marriages. Stars and clouds stay behind it.
 - Zoom decides who is shown and how much is said:
-  1. The whole tree: only the 25 prophets.
+  1. The whole chart: only the 25 prophets.
   2. Close family: their parents, wives and children, and Arabic names.
   3. Everyone: the forefathers too.
   4. Up close: a short description under each name. One more step opens the story.

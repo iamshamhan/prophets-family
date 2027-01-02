@@ -59,9 +59,8 @@ export function CameraRig({ tree }: { tree: React.RefObject<Group | null> }) {
     const side = s.focused && size.width >= 900 ? PANEL / 2 / shown.scale : 0
     const x = shown.x * stretch + side
     const y = shown.t * HEIGHT + drop / shown.scale
-    // Turning a little while moving across gives the tree its depth.
-    const yaw = (shown.x / 16) * 0.22 * Math.min(1, shown.zoom)
-    camera.position.set(x + Math.sin(yaw) * distance, y, Math.cos(yaw) * distance)
+    // Straight on, so the lines of the chart stay square. The stars behind it give the depth.
+    camera.position.set(x, y, distance)
     camera.lookAt(x, y, 0)
     camera.updateMatrixWorld()
     if (tree.current && tree.current.scale.x !== stretch) {

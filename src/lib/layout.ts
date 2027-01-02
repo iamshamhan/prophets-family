@@ -2,74 +2,41 @@ import { people } from '@/data/people'
 
 export type Vec3 = [number, number, number]
 
-// Set by hand, as a tree: Adam (AS) is at the root and y rises with time.
-// The trunk parts at Ibrahim (AS). Ismail's line climbs the middle to Muhammad ﷺ, and Ishaq's spreads to the right.
-const placed: Record<string, Vec3> = {
-  adam: [0, 0, 0],
-  hawwa: [4.4, 0.5, -0.8],
-  idris: [-7, 3.8, -1],
-  nuh: [0, 7, 0.4],
-  hud: [-8.5, 10, 1],
-  salih: [8.5, 10, -1],
-  hajar: [-4.2, 12.6, 0.6],
-  sarah: [4.2, 12.6, -0.6],
-  ibrahim: [0, 13.6, 0],
-  lut: [9.5, 14.8, 1],
+// Set by hand, as a family chart: Adam (AS) is at the top and y falls with time.
+// Ismail's line runs down the right side to Muhammad ﷺ. The children of Yaqub hang from a line down the middle.
+const LEFT = -12.4
+const RIGHT = 12.4
+const placed: Record<string, Vec3> = {}
+const put = (x: number, ys: Record<string, number>) => Object.entries(ys).forEach(([id, y]) => { placed[id] = [x, -y, 0] })
+put(0, { adam: 0, nuh: 5, ibrahim: 12, ishaq: 16.4, yaqub: 19.9, abdullah: 45.4, muhammad: 48 })
+put(LEFT, { idris: 3.2, lut: 12, ayyub: 19.9, 'al-yasa': 23.4, yunus: 26.9, shuayb: 31.2, 'dhul-kifl': 34.7 })
+put(-4.3, { yusuf: 23.4, harun: 26.9, ilyas: 30.4, zakariyya: 33.9, yahya: 37.4 })
+put(4.3, { musa: 26.9, dawud: 30.4, sulayman: 33.9, imran: 36.8, maryam: 38.9, isa: 41 })
+put(RIGHT, { ismail: 16.4 })
+put(-8.4, { hud: 8.6 })
+put(8.4, { salih: 8.6 })
+// Wives stand beside their husbands.
+put(6, { hawwa: 0 })
+put(5, { sarah: 12, aminah: 45.4 })
+put(9.6, { hajar: 12 })
+put(7.5, { khadijah: 48 })
+put(14, { mariyah: 48 })
 
-  ayyub: [-12.5, 17.4, -1.2],
-  'al-yasa': [-13.5, 21.4, 0.8],
-  yunus: [-13, 25.4, 1.6],
-  shuayb: [-6.4, 23.4, -1],
-  'dhul-kifl': [-6.4, 28, -1.6],
-
-  ismail: [-3.4, 18.6, 0.8],
-  ishaq: [3.8, 17.2, -0.8],
-  yaqub: [7, 20, 0],
-  yusuf: [14, 22, 1.2],
-  harun: [14.5, 25.8, -1],
-  musa: [1.9, 23.6, 1],
-  dawud: [3.2, 29.4, 0.6],
-  sulayman: [3.5, 35.6, 1.4],
-  imran: [11.4, 28, -1],
-  ilyas: [14.5, 29.7, -1.2],
-  zakariyya: [8.2, 32.4, -0.6],
-  maryam: [12, 32, 0.4],
-  yahya: [8.8, 38.6, 0.8],
-  isa: [14, 35.6, 0.6],
-
-  aminah: [-2.7, 42.4, 0.4],
-  muhammad: [0, 45.5, 0.6],
-
-  // The household stands around Muhammad ﷺ. Khadijah and Mariyah are beside their own children.
-  khadijah: [3.4, 39.6, 0.5],
-  mariyah: [14.1, 39.2, -0.4],
-}
-
-const line = people.filter(p => p.kind === 'forefather') // Adnan first, Abdullah last
-line.forEach((p, i) => {
-  const k = i / (line.length - 1)
-  placed[p.id] = [-3.1 + 2.7 * k + Math.sin(i * 0.5) * 0.55, 21.2 + 22.2 * k, Math.cos(i * 0.7) * 0.7]
-})
+const line = people.filter(p => p.kind === 'forefather' && p.id !== 'abdullah') // Adnan first
+line.forEach((p, i) => { placed[p.id] = [RIGHT, -20.4 - (22.2 * i) / (line.length - 1), 0] })
 
 const wives = people.filter(p => p.spouses.includes('muhammad') && !placed[p.id]).map(p => p.id)
+wives.forEach((id, i) => { placed[id] = [[-7.4, -11.3, -15.2][i % 3], -42.4 - 2.8 * Math.floor(i / 3), 0] })
 const children = people.filter(p => p.parents.some(l => l.id === 'muhammad')).map(p => p.id)
-const rows: [ids: string[], y: number, xs: number[]][] = [
-  [wives.slice(0, 3), 44.2, [-13.8, -9.8, -5.8]],
-  [wives.slice(3, 6), 41.4, [-13.8, -9.8, -5.8]],
-  [wives.slice(6, 9), 38.6, [-13.8, -9.8, -5.8]],
-  [wives.slice(9), 35.8, [-9.8]],
-  [children.slice(0, 4), 45.2, [3.6, 7.1, 10.6, 14.1]],
-  [children.slice(4), 42.3, [5.6, 9.9, 14.1]],
-]
-rows.forEach(([ids, y, xs]) => ids.forEach((id, i) => { placed[id] = [xs[i], y, Math.sin(xs[i] * 1.3) * 0.8] }))
+children.forEach((id, i) => { placed[id] = [[-10, -6, -2, 2, 6, 10, 14][i], -55, 0] })
 
 export const positions: Record<string, Vec3> = placed
 
-/** From Adam (AS) at the root to Muhammad ﷺ at the top. */
+/** From Adam (AS) at 0 down to Muhammad ﷺ, so this is a negative number. */
 export const HEIGHT = placed.muhammad[1]
 
-/** How far up the tree a star is, from 0 to 1. */
-export const tFor = (id: string) => positions[id][1] / HEIGHT
+/** How far down the chart a star is: 0 at Adam (AS), 1 at Muhammad ﷺ. */
+export const tFor = (id: string) => positions[id][1] / HEIGHT || 0
 
 /** The 25 prophets in order. */
 export const stops = people.filter(p => p.kind === 'prophet').map(p => p.id)

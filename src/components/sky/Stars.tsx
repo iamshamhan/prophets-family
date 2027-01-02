@@ -7,12 +7,13 @@ import { positions } from '@/lib/layout'
 import { tiers } from '@/lib/tiers'
 import { useSky } from '@/state/sky'
 import { shown } from './CameraRig'
+import { cards } from './Labels'
 import { LAST_PROPHET, STAR } from './theme'
 
 // Each star is a soft core with eight rays, after the eight-pointed star of Islamic pattern.
 const vertexShader = /* glsl */ `
   attribute vec3 tint; attribute float size; attribute float phase; attribute float lit; attribute float tier;
-  uniform float uTime, uScale, uZoom;
+  uniform float uTime, uScale, uZoom, uLift;
   varying vec3 vTint; varying float vFade, vLit;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
@@ -23,10 +24,12 @@ const vertexShader = /* glsl */ `
     float breathe = 1.0 + 0.06 * sin(uTime * 1.3 + phase);
     gl_PointSize = min(size * (1.0 + lit * 0.45) * breathe * uScale / max(depth, 0.1), 640.0);
     gl_Position = projectionMatrix * mv;
+    // A prophet's star sits on the top edge of the name card.
+    if (tier < 0.5) gl_Position.y += uLift * gl_Position.w;
   }`
 const fragmentShader = /* glsl */ `
   varying vec3 vTint; varying float vFade, vLit;
-  float ray(vec2 p) { return exp(-abs(p.x) * 42.0) * exp(-abs(p.y) * 8.0); }
+  float ray(vec2 p) { return exp(-abs(p.x) * 42.0) * exp(-abs(p.y) * 14.0); }
   void main() {
     vec2 p = gl_PointCoord - 0.5;
     float r = length(p);
@@ -59,7 +62,7 @@ export function Stars() {
 
   const material = useMemo(() => new ShaderMaterial({
     vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uZoom: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uZoom: { value: 0 }, uLift: { value: 0 } },
   }), [])
 
   useEffect(() => {
@@ -73,6 +76,7 @@ export function Stars() {
     // Seen from far away the stars shrink less than the tree does, so they still shine.
     material.uniforms.uScale.value = (size.height * dpr * camera.projectionMatrix.elements[5]) / 2 * (shown.scale / 50) ** -0.6
     material.uniforms.uZoom.value = shown.zoom
+    material.uniforms.uLift.value = (cards.half * 2) / size.height
   })
 
   return <points geometry={geometry} material={material} frustumCulled={false} renderOrder={2} />

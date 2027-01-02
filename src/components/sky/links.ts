@@ -1,4 +1,3 @@
-import { CatmullRomCurve3, QuadraticBezierCurve3, Vector3 } from 'three'
 import { people } from '@/data/people'
 import { pathToAdam } from '@/lib/graph'
 import { positions, type Vec3 } from '@/lib/layout'
@@ -7,6 +6,7 @@ import { tiers } from '@/lib/tiers'
 export type SkyLink = {
   from: string
   to: string
+  kind: 'parent' | 'mother' | 'kin' | 'marriage'
   dotted: boolean
   note?: string
   points: Vec3[]
@@ -28,56 +28,85 @@ people.filter(p => p.kind === 'prophet').forEach(p => {
   })
 })
 
-const v = (id: string) => new Vector3(...positions[id])
+/** Where the line to Ayyub, Al-Yasa and Yunus runs down the left side. */
+const LEFT_RAIL = -16.4
+/** How far above a child the line turns towards it. */
+const DROP = 1.8
 
-/** From one prophet to the next, through the people between them, as one smooth limb. */
-export const limbs: { ids: string[]; carries: number; points: Vec3[] }[] = []
-const along = new Map<string, Vec3[]>()
-const STEPS = 20
-carried.forEach((carries, key) => {
-  const [from, to] = key.split('>')
-  if (tiers[from] !== 0) return
-  const ids = [from, to]
-  for (let last = to; tiers[last] !== 0;) {
-    last = [...carried.keys()].find(k => k.startsWith(`${last}>`))!.split('>')[1]
-    ids.push(last)
+/** Straight lines and right angles, as in a printed family chart. Each child has a line down to it. */
+function route(from: string, to: string, mother: boolean): Vec3[] {
+  const [ax, ay] = positions[from]
+  const [bx, by] = positions[to]
+  if (ax === bx || ay === by) return [[ax, ay, 0], [bx, by, 0]]
+  // People one above the other are not in line with each other, so each is reached from the side.
+  if (from === 'yaqub') return [[ax, ay, 0], [ax, by, 0], [bx, by, 0]]
+  if (from === 'ibrahim' && bx < 0) {
+    const first = positions.ismail[1] + DROP
+    return [[ax, ay, 0], [ax, first, 0], [LEFT_RAIL, first, 0], [LEFT_RAIL, by, 0], [bx, by, 0]]
   }
-  const ends = ids.map(v)
-  const [a, b] = ends
-  // A branch reaches out first and then climbs, as a real one does.
-  const turn = new Vector3(a.x + (b.x - a.x) * 0.72, a.y + (b.y - a.y) * 0.3, (a.z + b.z) / 2)
-  const first = new QuadraticBezierCurve3(a, turn, b)
-  const curve = ids.length === 2 ? first : new CatmullRomCurve3([a, first.getPoint(0.5), ...ends.slice(1)])
-  const spans = ids.length === 2 ? 1 : ids.length
-  const points = Array.from({ length: spans * STEPS + 1 }, (_, i) => curve.getPoint(i / (spans * STEPS)).toArray() as Vec3)
-  limbs.push({ ids, carries, points })
-  ids.slice(1).forEach((id, i) => {
-    const start = i === 0 ? 0 : i + (spans - ids.length + 1)
-    const end = i + 1 + (spans - ids.length + 1)
-    along.set(`${ids[i]}>${id}`, points.slice(start * STEPS, end * STEPS + 1))
-  })
-})
+  // A mother's line joins a little lower than the father's, so both can be followed.
+  const bar = by + DROP - (mother ? 0.5 : 0)
+  return [[ax, ay, 0], [ax, bar, 0], [bx, bar, 0], [bx, by, 0]]
+}
 
-const make = (from: string, to: string, dotted: boolean, note?: string): SkyLink => {
-  const a = new Vector3(...positions[from])
-  const b = new Vector3(...positions[to])
-  const reach = a.distanceTo(b)
-  const carries = carried.get(`${from}>${to}`) ?? 0
-  const branch = along.get(`${from}>${to}`)
-  const curve = branch
-    ? new CatmullRomCurve3(branch.map(p => new Vector3(...p)))
-    : new QuadraticBezierCurve3(a, a.clone().lerp(b, 0.5).setZ((a.z + b.z) / 2 - 0.6), b)
-  const steps = dotted ? Math.max(6, Math.round(reach * 2.4)) : 20
-  const at = (k: number) => curve.getPoint(k).toArray() as Vec3
+/** A marriage is a line from side to side. */
+const beside = (from: string, to: string): Vec3[] => {
+  const [ax, ay] = positions[from]
+  const [bx, by] = positions[to]
+  const turn = -4.9
+  return ay === by ? [[ax, ay, 0], [bx, by, 0]] : [[ax, ay, 0], [turn, ay, 0], [turn, by, 0], [bx, by, 0]]
+}
+
+/** From under one card to under the other, clear of the line between them. */
+const below = (from: string, to: string): Vec3[] => {
+  const [ax, ay] = positions[from]
+  const [bx, by] = positions[to]
+  return [[ax, ay, 0], [ax, ay - 1.75, 0], [bx, by - 1.75, 0], [bx, by, 0]]
+}
+
+const far = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+/** Points along a route for dots, on a shared grid, so lines that run together show as one. */
+function spaced(corners: Vec3[]): Vec3[] {
+  const out: Vec3[] = [corners[0]]
+  corners.slice(1).forEach((b, i) => {
+    const a = corners[i]
+    const axis = a[1] === b[1] ? 0 : 1
+    const gap = axis ? 0.42 : 0.3
+    const way = Math.sign(b[axis] - a[axis])
+    for (let n = Math.ceil((a[axis] * way) / gap + 0.01); n * gap < b[axis] * way; n++) {
+      out.push(axis ? [a[0], n * gap * way, 0] : [n * gap * way, a[1], 0])
+    }
+  })
+  return [...out, corners[corners.length - 1]]
+}
+
+const make = (from: string, to: string, kind: SkyLink['kind'], dotted: boolean, note?: string): SkyLink => {
+  const carries = kind === 'marriage' ? 0 : carried.get(`${from}>${to}`) ?? 0
+  const corners = kind === 'marriage' ? beside(from, to) : kind === 'kin' && carried.has(`yaqub>${to}`) ? below(from, to) : route(from, to, kind === 'mother')
+  // Brothers are already joined through their line of descent, so this can wait for a closer look.
+  const between = kind === 'kin' && carried.has(`yaqub>${to}`) ? 1 : 0
+  const end = corners[corners.length - 1]
+  const before = corners[corners.length - 2]
+  // On the last long stretch of the line, clear of the name card.
+  const [p, q] = far(before, end) > 1.5 ? [before, end] : [corners[Math.max(0, corners.length - 3)], before]
+  const k = p[1] === q[1] && p === before ? 0.3 : far(before, end) > 1.5 ? 0.62 : 0.5
   return {
-    from, to, dotted, note, carries, tier: carries ? 0 : Math.max(tiers[from], tiers[to]), mark: at(Math.max(0.5, 1 - 1.5 / reach)),
-    points: Array.from({ length: steps + 1 }, (_, i) => at(i / steps)),
+    from, to, kind, dotted, note, carries, tier: carries ? 0 : Math.max(between, tiers[from], tiers[to]),
+    mark: [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, 0],
+    points: dotted ? spaced(corners) : corners,
   }
 }
 
-export const links: SkyLink[] = people.flatMap(p => [
-  ...p.parents.map(l => make(l.id, p.id, l.certainty === 'dotted', l.note)),
-  // Brothers name each other, so draw that line once.
-  ...p.kin.filter(k => !(k.id < p.id && people.find(o => o.id === k.id)!.kin.some(o => o.id === p.id)))
-    .map(k => make(k.id, p.id, true, k.note)),
-])
+// Each marriage once, from the husband: every wife here is listed as close family.
+const marriages = people.filter(p => p.kind !== 'family').flatMap(p => p.spouses.map(id => [p.id, id]))
+
+export const links: SkyLink[] = [
+  ...people.flatMap(p => [
+    ...p.parents.map(l => make(l.id, p.id, l.role === 'mother' && p.parents.length > 1 ? 'mother' : 'parent', l.certainty === 'dotted', l.note)),
+    // Brothers name each other, so draw that line once.
+    ...p.kin.filter(k => !(k.id < p.id && people.find(o => o.id === k.id)!.kin.some(o => o.id === p.id)))
+      .map(k => make(k.id, p.id, 'kin', true, k.note)),
+  ]),
+  ...marriages.map(([a, b]) => make(a, b, 'marriage', false)),
+]
