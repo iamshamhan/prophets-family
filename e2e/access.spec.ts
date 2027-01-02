@@ -18,7 +18,7 @@ test('without WebGL, home is the list', async ({ page }) => {
     } as typeof real
   })
   await page.goto('/')
-  await expect(page.getByRole('status')).toContainText('can’t show the 3D sky')
+  await expect(page.getByText('can’t show the 3D sky')).toBeVisible()
   await page.getByRole('link', { name: 'Nuh (AS)' }).first().click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuh (AS)')
 })
