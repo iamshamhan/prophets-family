@@ -2,7 +2,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, type PointsMaterial, ShaderMaterial } from 'three'
-import { positions, type Vec3 } from '@/lib/layout'
+import { positions, stops, type Vec3 } from '@/lib/layout'
 import { shown } from './CameraRig'
 import { dotTexture } from './dot'
 import { limbs } from './links'
@@ -62,7 +62,10 @@ function leafGeometry() {
   const position: number[] = []
   const color: number[] = []
   const tints = ['#4fae8f', '#86d3cb', '#a9c98a', '#d8c58a'].map(c => new Color(c))
+  // No leaves where a prophet's name stands, so names stay easy to read.
+  const names = stops.map(id => positions[id])
   const add = (x: number, y: number, z: number) => {
+    if (names.some(([nx, ny]) => Math.abs(x - nx) < 3.4 && y < ny - 0.2 && y > ny - 2.7)) return
     position.push(x, y, z)
     const c = tints[Math.floor(random() * tints.length)]
     const dim = 0.4 + random() * 0.8
@@ -109,8 +112,8 @@ export function Tree() {
     const near = Math.min(1, shown.zoom / 2.5)
     wood.uniforms.uOpacity.value = 0.85 - near * 0.45
     if (leaves.current) {
-      leaves.current.opacity = 0.95 - near * 0.6
-      leaves.current.size = (3.3 + near * 1.6) * Math.min(1, Math.max(0.6, shown.scale / 15)) * dpr
+      leaves.current.opacity = (0.95 - near * 0.6) * Math.min(1, Math.max(0.65, shown.scale / 15))
+      leaves.current.size = (3.3 + near * 1.6) * Math.min(1, Math.max(0.55, shown.scale / 20)) * dpr
     }
   })
 
