@@ -8,20 +8,20 @@ const LEFT = -12.4
 const RIGHT = 12.4
 const placed: Record<string, Vec3> = {}
 const put = (x: number, ys: Record<string, number>) => Object.entries(ys).forEach(([id, y]) => { placed[id] = [x, -y, 0] })
-put(0, { adam: 0, nuh: 5.2, ibrahim: 13.2, ishaq: 20.2, yaqub: 24, abdullah: 52.4, muhammad: 56.6 })
-put(LEFT, { idris: 3.4, lut: 13.2, ayyub: 24, 'al-yasa': 27.8, yunus: 31.6, shuayb: 36, 'dhul-kifl': 39.8 })
-put(-4.3, { yusuf: 27.8, harun: 31.6, ilyas: 35.4, zakariyya: 39.2, yahya: 43 })
-put(4.3, { musa: 31.6, dawud: 35.4, sulayman: 39.2, imran: 42, maryam: 44.6, isa: 47.5 })
-put(RIGHT, { ismail: 20.2 })
-put(-8.4, { hud: 9.8 })
-put(8.4, { salih: 9.8 })
+put(0, { adam: 0, idris: 4, nuh: 8, ibrahim: 15.6, ishaq: 22.6, yaqub: 26.4, abdullah: 54.8, muhammad: 59 })
+put(LEFT, { lut: 15.6, ayyub: 26.4, 'al-yasa': 30.2, yunus: 34, shuayb: 38.4, 'dhul-kifl': 42.2 })
+put(-4.3, { yusuf: 30.2, harun: 34, ilyas: 37.8, zakariyya: 41.6, yahya: 45.4 })
+put(4.3, { musa: 34, dawud: 37.8, sulayman: 41.6, imran: 44.4, maryam: 47, isa: 49.9 })
+put(RIGHT, { ismail: 22.6 })
+put(-8.4, { hud: 12.2 })
+put(8.4, { salih: 12.2 })
 // A wife stands a little under her husband's name, to the side of the line that runs on to his children.
-put(4.4, { hawwa: 2.8, sarah: 15.8 })
-put(8.6, { hajar: 15.8 })
-put(5, { aminah: 52.4 })
+put(4.4, { hawwa: 2.8, sarah: 18.2 })
+put(8.6, { hajar: 18.2 })
+put(5, { aminah: 54.8 })
 
 const line = people.filter(p => p.kind === 'forefather' && p.id !== 'abdullah') // Adnan first
-line.forEach((p, i) => { placed[p.id] = [RIGHT, -24.4 - (24.4 * i) / (line.length - 1), 0] })
+line.forEach((p, i) => { placed[p.id] = [RIGHT, -26.8 - (24.4 * i) / (line.length - 1), 0] })
 
 // The household of Muhammad ﷺ is under his name: three rows of wives, then two of children.
 // Khadijah and Mariyah are in the lowest row of the three, above their own children.

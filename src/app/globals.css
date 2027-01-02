@@ -33,27 +33,25 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-family: var(--font-name), serif; line-height: 1.15; color: var(--paper); text-shadow: 0 0 12px var(--night), 0 0 4px var(--night), 0 0 2px var(--night);
 }
 .label-prophet { font-size: 1.25rem; }
-.label-ar { font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
 .label-family { font-size: 1rem; color: #d3daf9; padding-top: 36px; }
 .label-family > .label-name { max-width: 125px; white-space: normal; text-wrap: balance; }
 .label-forefather { font-size: 1rem; color: #b4e5df; padding-top: 36px; }
 .label-last { font-size: 1.75rem; padding-top: 58px; }
-.label-last .label-ar { font-size: 1.5rem; }
 .label small { font-size: 0.72em; }
 .label-role { font: 400 0.85rem/1.2 var(--font-text), sans-serif; color: #aab4de; }
 .label-short { display: none; }
 /* Seen whole, the sky has room for names only. */
 .labels[data-level='0'] .label { min-width: 0; padding: 22px 3px 0; font-size: 1.05rem; }
-.labels[data-level='0'] .label-ar, .labels[data-level='0'] .label::before { display: none; }
+.labels[data-level='0'] .label::before { display: none; }
 .labels[data-level='0'] .label-last { padding-top: 30px; font-size: 1.4rem; }
 .labels[data-level='3'] .label-short { display: block; width: 200px; margin-top: 4px; white-space: normal; text-wrap: balance; font: 400 1rem/1.3 var(--font-text), sans-serif; color: #d5daf0; }
 /* Names stand over the lines that run down from their stars. */
-.label-ar, .label-name, .label-short { background: radial-gradient(closest-side, rgb(7 11 31 / 0.92) 62%, transparent); }
+.label-name, .label-short { background: radial-gradient(closest-side, rgb(7 11 31 / 0.92) 62%, transparent); }
 /* The relationship, written on the line in the colour of the line. */
-.label.word { min-width: 0; padding: 0 2px; display: block; font: 600 0.9rem/1.2 var(--font-text), sans-serif; color: #8deccb; background: radial-gradient(closest-side, rgb(7 11 31 / 0.8) 60%, transparent); text-shadow: 0 0 4px var(--night), 0 0 2px var(--night), 0 0 2px var(--night); }
-.label.word-mother { color: #b9c9ff; }
-.label.word-wife { color: #ffb4d4; }
-.label.word-relative { color: #ffc794; }
+.label.word { min-width: 0; padding: 0 2px; display: block; font: 600 0.9rem/1.2 var(--font-text), sans-serif; color: rgb(141 236 203 / 0.8); text-shadow: 0 0 3px rgb(7 11 31 / 0.7); }
+.label.word-mother { color: rgb(185 201 255 / 0.8); }
+.label.word-wife { color: rgb(255 180 212 / 0.8); }
+.label.word-relative { color: rgb(255 199 148 / 0.8); }
 .word i { display: inline-grid; place-content: center; width: 17px; height: 17px; margin-left: 4px; border: 1px solid currentColor; border-radius: 50%; font: 600 0.75rem/1 var(--font-text), sans-serif; }
 button.word::after { content: ''; position: absolute; inset: -12px -6px; }
 .labels[data-level='0'] .label.word { padding: 0 1px; font-size: 0.82rem; }
@@ -245,6 +243,7 @@ body:not(:has(.sky-slot)) .panel { position: static; width: auto; max-width: 720
   .label-family > .label-name { max-width: 80px; }
   .labels[data-level='0'] .label { padding: 16px 1px 0; font-size: 0.88rem; }
   .labels[data-level='0'] .label-last { padding-top: 21px; font-size: 1.15rem; }
+  .label.word { font-size: 0.78rem; }
   .labels[data-level='0'] .label.word { padding: 0 1px; font-size: 0.72rem; }
 
   /* The story's own bar: step through prophets without scrolling to the end. */

@@ -23,6 +23,6 @@ test('every link has a source', () =>
   people.forEach(p => [...p.parents, ...p.kin].forEach(l => expect(l.sources.length).toBeGreaterThan(0))))
 test('a prophet with no parents explains why', () => {
   const unplaced = people.filter(p => p.kind === 'prophet' && !p.parents.length && p.id !== 'adam')
-  expect(unplaced.map(p => p.id).sort()).toEqual(['dhul-kifl', 'idris', 'lut', 'shuayb'])
+  expect(unplaced.map(p => p.id).sort()).toEqual(['dhul-kifl', 'lut', 'shuayb'])
   unplaced.forEach(p => expect(p.placeNote, p.id).toBeTruthy())
 })
