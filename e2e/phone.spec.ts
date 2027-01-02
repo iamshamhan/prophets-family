@@ -24,7 +24,7 @@ async function householdNamed(page: Page) {
   const seen = new Set<string>()
   // Down through the rows under Muhammad ﷺ, then back up a little to one side and the other.
   const go = (key: string, times: number) => Array<string>(times).fill(key)
-  const moves = ['End', '+', ...go('ArrowDown', 24), ...go('ArrowRight', 6), ...go('ArrowUp', 24), ...go('ArrowLeft', 12), ...go('ArrowDown', 24)]
+  const moves = ['End', '+', ...go('ArrowDown', 24), ...go('ArrowRight', 6), ...go('ArrowUp', 24), ...go('ArrowLeft', 14), ...go('ArrowDown', 24)]
   for (const move of moves) {
     await page.keyboard.press(move)
     await page.waitForTimeout(70)
@@ -42,7 +42,7 @@ test('lines say what they mean', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
-  await expect(page.locator('[data-line="ibrahim>ismail"]')).toBeVisible()
+  await expect(page.locator('[data-line="nuh>ibrahim"]')).toBeVisible()
   await expect(page.locator('[data-line="lut>ibrahim"], [data-line="ibrahim>lut"]')).toContainText('Nephew')
   await page.keyboard.press('+')
   await page.keyboard.press('Home')

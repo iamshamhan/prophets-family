@@ -21,7 +21,7 @@ export function dragBy(dx: number, dy: number) {
 }
 
 /** What the camera shows now, easing towards what the visitor asked for. */
-export const shown: Place & { scale: number; stretch: number } = { x: 0, t: 0.5, zoom: 0, scale: 1, stretch: 1 }
+export const shown: Place & { scale: number } = { x: 0, t: 0.5, zoom: 0, scale: 1 }
 
 export function CameraRig({ tree }: { tree: React.RefObject<Group | null> }) {
   const start = useRef(true)
@@ -54,7 +54,6 @@ export function CameraRig({ tree }: { tree: React.RefObject<Group | null> }) {
 
     const { stretch, drop } = fit(frame)
     shown.scale = scaleAt(frame, shown.zoom)
-    shown.stretch = stretch
     const distance = distanceAt(frame, shown.scale)
     // Beside an open story, the star moves to the middle of what is left.
     const side = s.focused && size.width >= 900 ? PANEL / 2 / shown.scale : 0

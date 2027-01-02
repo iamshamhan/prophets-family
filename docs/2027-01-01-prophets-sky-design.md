@@ -14,11 +14,11 @@ A free website that shows the family of the prophets, from Adam (AS) to Muhammad
 - A website first.
 - Space theme, top to bottom, stars joined by lines.
 - Click or zoom into a star to open the history and details.
-- The tree is laid out as a family chart with straight lines, on the star sky. People are stars with plain names, not boxes.
+- The tree is laid out as a family chart with smooth curved lines, on the star sky. People are stars with plain English names, not boxes. Arabic names are in the stories.
 - Each relationship has its own line, and the relationship is written on it.
 - Zoom has four steps. Zoomed out: the 25 prophets in one view. Then close family, then everyone, then a short line about each person. Zooming further opens the story.
 - A prophet's wives are under his name and his children under them.
-- Turned down in January 2027: a drawn tree with leaves, name cards in boxes, and thin curved lines that were hard to see.
+- Turned down in January 2027: a drawn tree with leaves, name cards in boxes, and thin curved lines that were hard to see, and square corners.
 - YouTube videos attached to each person.
 - Full 3D space.
 
@@ -92,7 +92,7 @@ The movement and phone rules below exist to handle C's weak points.
 
 | Line | Meaning | Word on it |
 |---|---|---|
-| Solid green | Father and child | Son or Daughter |
+| Solid green | Father and child | Daughter. Sons have no word |
 | Dashed blue | Mother and child | Mother |
 | Double pink | Husband and wife | Wife |
 | Long orange dashes | Other relatives | Brothers, Nephew |
@@ -105,7 +105,7 @@ The movement and phone rules below exist to handle C's weak points.
 - The 21 forefathers from Abdullah to Adnan, joined with solid lines.
 - Close family who matter to the stories, such as Hawwa, Hajar, Sarah, Maryam, and the parents, wives and children of Muhammad ﷺ.
 
-Adnan to Ismail is dotted: the descent is agreed but the names are not. Names between Ibrahim and Adam are not definitive, so that stretch is dotted too. Isa (AS) connects through Maryam, with no father shown. Scholars' differences, such as on Dhul-Kifl or the place of Idris, are stated in the story.
+Adnan to Ismail is dotted: the descent is agreed but the names are not. Names between Ibrahim and Adam are not definitive, so that stretch is dotted too. Idris stands between Adam and Nuh, where many historians place him, with a dotted line to Adam and a note that scholars differ. Isa (AS) connects through Maryam, with no father shown. Scholars' differences, such as on Dhul-Kifl or the place of Idris, are stated in the story.
 
 ## A story
 

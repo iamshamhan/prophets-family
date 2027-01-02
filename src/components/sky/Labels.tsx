@@ -89,7 +89,7 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
     const x = (p.x * 0.5 + 0.5) * width
     const y = (-p.y * 0.5 + 0.5) * height
     const side = s.word?.side
-    const top = !side ? y - lift : side === 'above' ? y - s.h - 2 : side === 'below' ? y + 3 : y - s.h - Math.max(4, lift - 8)
+    const top = !side ? y - lift : side === 'above' ? y - s.h - 2 : side === 'below' ? y + 3 : y - s.h - (level ? 14 : 5)
     // Near an edge, slide the name back in so that it is never cut off.
     const left = side === 'right' ? x + 7 : side === 'left' ? x - s.w - 7 : side ? x - s.w / 2 : x > 0 && x < width ? Math.min(width - s.w - EDGE, Math.max(EDGE, x - s.w / 2)) : x - s.w / 2
     const box: Box = [left, top, left + s.w, top + s.h]
@@ -141,7 +141,6 @@ export function Labels() {
           data-star={person.id} data-lit={litPath.includes(person.id) || undefined} data-near={near === person.id || undefined} data-open={focused === person.id || undefined}
           aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}`}
         >
-          {person.kind === 'prophet' && <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>}
           <Name person={person} />
           <span className="label-short" aria-hidden="true">{person.short}</span>
           <Opening />

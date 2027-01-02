@@ -18,7 +18,7 @@ test('zoomed out shows the 25 prophets and nobody else, and each step adds more'
   await closer.click()
   await expect(page.getByTestId('level')).toHaveText('Close family')
   await expect(star(page, 'sarah')).toBeVisible()
-  await expect(star(page, 'ishaq').locator('.label-ar')).toBeVisible()
+  await expect(star(page, 'ishaq')).toHaveText(/^Ishaq \(AS\)/)
   await page.keyboard.press('End')
   await page.keyboard.press('PageUp')
   await closer.click()
