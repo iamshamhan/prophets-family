@@ -121,6 +121,7 @@ export function placeLabels(camera: PerspectiveCamera, width: number, height: nu
 // "Hafsah" is enough in the sky. Names shared by several people stay whole.
 const first = (name: string) => name.split(/ (?:bint|ibn) /)[0]
 const shared = new Set(people.map(q => first(q.name)).filter((n, i, all) => all.indexOf(n) !== i))
+const isWife = (person: { spouses: string[] }) => person.spouses.some(id => personById.get(id)!.kind === 'prophet')
 const skyName = (person: { name: string }) => (shared.has(first(person.name)) ? person.name : first(person.name))
 
 export function Labels() {
@@ -137,10 +138,11 @@ export function Labels() {
           key={person.id} ref={attach(person.id)} href={`/p/${person.id}/`} prefetch={false} scroll={false} draggable={false}
           className={`label label-${person.kind}${person.id === 'muhammad' ? ' label-last' : ''}`}
           data-star={person.id} data-lit={litPath.includes(person.id) || undefined} data-near={near === person.id || undefined} data-open={focused === person.id || undefined}
-          aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}`}
+          aria-label={`${person.name}${person.honorific ? ` ${person.honorific}` : ''}${person.kind === 'family' && isWife(person) ? `, wife of ${person.spouses.map(id => personById.get(id)!.name).join(' and ')}` : ''}`}
         >
           {person.kind === 'prophet' && <span className="label-ar" lang="ar" dir="rtl">{person.arabic}</span>}
           <span className="label-name">{skyName(person)}{person.honorific && <small> {person.honorific}</small>}</span>
+          {person.kind === 'family' && isWife(person) && <span className="label-role" aria-hidden="true">Wife</span>}
           <span className="label-short" aria-hidden="true">{person.short}</span>
           <Opening />
         </Link>

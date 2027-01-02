@@ -2,13 +2,12 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { type PerspectiveCamera, Vector3 } from 'three'
-import { positions, travelPoint } from '@/lib/layout'
+import { DEPTH, positions, travelPoint } from '@/lib/layout'
 import { unfold, wholeView } from '@/lib/whole'
 import { useSky } from '@/state/sky'
 import { placeLabels } from './Labels'
 
 const TOP = positions.adam[1]
-const DEPTH = TOP - positions.muhammad[1]
 const PANEL = 480 // keep in step with .panel in globals.css
 
 /** `held`: a finger is on the sky. `home`: after a sideways swipe, turn back to face the path. */

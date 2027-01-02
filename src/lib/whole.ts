@@ -12,7 +12,7 @@ const spots: Record<string, [x: number, row: number]> = {
   harun: [9.5, 9.2], musa: [4.6, 9.8], dawud: [0.6, 9.6], sulayman: [-1.3, 11.2], ilyas: [9.5, 11], zakariyya: [3.6, 11.3],
   yahya: [2.6, 12.9], isa: [5.9, 12.5], shuayb: [-5.6, 11.3], 'dhul-kifl': [-3.8, 12.7], muhammad: [0, 14.8],
   // Not shown this far out. They start from here as the visitor comes closer.
-  hawwa: [2.5, 0], sarah: [2, 4.3], hajar: [-2, 4.3], imran: [5.9, 8.5], maryam: [6.5, 10.3], aminah: [1.5, 14],
+  hawwa: [0, 0.6], sarah: [1, 4.9], hajar: [-1, 4.9], imran: [5.9, 8.5], maryam: [6.5, 10.3], aminah: [1.5, 14],
 }
 const line = people.filter(p => p.kind === 'forefather')
 line.forEach((p, i) => {
@@ -21,7 +21,7 @@ line.forEach((p, i) => {
   const on = (a: number, b: number, c: number) => (1 - k) ** 2 * a + 2 * k * (1 - k) * b + k * k * c
   spots[p.id] = [on(-6, -12.5, 0), on(5.9, 12.2, 14.8)]
 })
-people.filter(p => !spots[p.id]).forEach((p, i) => { spots[p.id] = [((i % 7) - 3) * 0.9, 14 + (i % 3) * 0.3] })
+people.filter(p => !spots[p.id]).forEach((p, i) => { spots[p.id] = [((i % 7) - 3) * 0.9, p.order < 52 ? 15 : 15.6] })
 
 const ROW = 3
 const HALF = 10.9

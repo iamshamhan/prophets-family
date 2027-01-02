@@ -3,10 +3,9 @@ import { stops } from '@/lib/layout'
 import { placeOf, wholePositions, wholeView } from '@/lib/whole'
 import { positions } from '@/lib/layout'
 
-test('everyone has a place in the whole sky, and down to Muhammad ﷺ nobody is above a parent', () => {
+test('everyone has a place in the whole sky, and nobody is above a parent', () => {
   for (const p of people) {
     expect(wholePositions[p.id], p.id).toBeDefined()
-    if (p.order > 50) continue // his household stands around him, as on the path
     for (const { id: q } of p.parents) expect(wholePositions[p.id][1], `${p.id} under ${q}`).toBeLessThanOrEqual(wholePositions[q][1])
   }
 })
