@@ -52,6 +52,21 @@ for (const size of [...sizes, { width: 1280, height: 800 }]) {
   })
 }
 
+test('wives are named under the prophet, and belong to him', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.getByTestId('sky')).toHaveAttribute('data-t', /\d/)
+  const bottomOf = async (id: string) => { const b = (await page.locator(`[data-star="${id}"] .label-name`).boundingBox())!; return b.y + b.height }
+  for (const [id, wives, presses] of [['adam', ['hawwa'], 0], ['ibrahim', ['sarah', 'hajar'], 17]] as const) {
+    for (let i = 0; i < presses; i++) await page.keyboard.press('ArrowDown')
+    for (const wife of wives) {
+      await expect(page.locator(`[data-star="${wife}"]`)).toBeVisible()
+      await expect(page.locator(`[data-star="${wife}"]`)).toHaveAccessibleName(/, wife of /)
+      expect(await bottomOf(wife)).toBeGreaterThan(await bottomOf(id))
+    }
+  }
+})
+
 test('each step closer shows more, and then opens the story', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

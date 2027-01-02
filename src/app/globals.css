@@ -40,6 +40,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .label-last { font-size: 1.75rem; padding-top: 58px; }
 .label-last .label-ar { font-size: 1.5rem; }
 .label small { font-size: 0.72em; }
+.label-role { font: 400 0.85rem/1.2 var(--font-text), sans-serif; color: #aab4de; }
 .label-short { display: none; }
 /* Seen whole, the sky has room for names only. */
 .labels[data-level='0'] .label { min-width: 0; padding: 22px 3px 0; font-size: 1.05rem; }

@@ -13,6 +13,8 @@ test('scrolling travels from Adam to Muhammad', async ({ page }) => {
   await page.keyboard.press('ArrowDown')
   await expect.poll(() => t(page)).toBeGreaterThan(0)
   await page.keyboard.press('End')
+  await expect(star(page, 'fatimah')).toBeVisible()
+  for (let i = 0; i < 11; i++) await page.keyboard.press('ArrowUp')
   await expect(star(page, 'muhammad')).toBeVisible()
   await expect(star(page, 'muhammad')).toHaveAccessibleName('Muhammad ﷺ')
 })

@@ -1,6 +1,6 @@
-import { QuadraticBezierCurve3, Vector3 } from 'three'
+import { CubicBezierCurve3, QuadraticBezierCurve3, Vector3 } from 'three'
 import { people } from '@/data/people'
-import { pathToAdam } from '@/lib/graph'
+import { childrenOf, pathToAdam } from '@/lib/graph'
 import { positions, type Vec3 } from '@/lib/layout'
 import { tiers } from '@/lib/tiers'
 import { wholePositions } from '@/lib/whole'
@@ -40,6 +40,12 @@ const bend = (from: string, to: string) => {
   const a = new Vector3(...positions[from])
   const b = new Vector3(...positions[to])
   const reach = a.distanceTo(b)
+  const wives = people.filter(p => p.spouses.includes(from) && positions[p.id][1] < a.y && positions[p.id][1] > b.y)
+  if (wives.length && childrenOf(from).includes(to)) {
+    // Down between his wives first, then out to each child, so that no line runs through a name.
+    const turn = new Vector3(a.x, Math.min(b.y + 2.8, ...wives.map(w => positions[w.id][1] - 3.2)), b.z)
+    return { curve: new CubicBezierCurve3(a, turn, turn, b), reach }
+  }
   const mid = a.clone().lerp(b, 0.5)
   // Long lines swing outwards, so they don't run through the stars between them.
   const out = Math.min(reach * 0.13, 7)
