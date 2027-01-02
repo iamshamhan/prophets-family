@@ -99,7 +99,7 @@ function BakedClouds() {
     // The material keeps its own copy of the uniforms, so change those.
     const uniforms = cloud.current!.uniforms
     uniforms.uT.value += (useSky.getState().t - uniforms.uT.value) * 0.08
-    uniforms.uYaw.value = Math.atan2(e[8], e[10]) * -0.35
+    uniforms.uYaw.value = Math.atan2(e[8], e[10]) * -0.35 + e[12] * 0.002
     uniforms.uAspect.value = size.width / size.height
   })
 
@@ -123,9 +123,8 @@ export function Backdrop({ stars, glow }: { stars: number; glow: Quality['glow']
     const color: number[] = []
     const tints = ['#8fa4ff', '#ffffff', '#ffe2b8', '#9fe0dc'].map(c => new Color(c))
     for (let i = 0; i < stars; i++) {
-      const a = random() * Math.PI * 2
-      const r = 26 + random() ** 0.6 * 85
-      position.push(Math.cos(a) * r, 50 - random() * 240, Math.sin(a) * r)
+      // All behind the tree, so none is mistaken for a person.
+      position.push((random() - 0.5) * 420, 20 + (random() - 0.5) * 260, -12 - random() * 100)
       const c = tints[Math.floor(random() * tints.length)]
       const dim = 0.16 + random() ** 3 * 0.7
       color.push(c.r * dim, c.g * dim, c.b * dim)

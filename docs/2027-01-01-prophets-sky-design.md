@@ -68,18 +68,22 @@ The movement and phone rules below exist to handle C's weak points.
    Time rail: Adam ──●──────────────── Muhammad ﷺ
 ```
 
-- Time runs downward. Branches spread out in depth and to the sides.
+- Changed 2027-01-02: seen whole, the sky is a tree. Adam (AS) is at the root, time runs upward, the trunk parts at Ibrahim (AS), and Muhammad ﷺ is at the top. The bark and leaves are decoration; the solid and dotted lines on top still say what is certain.
+- Zoom decides who is shown and how much is said:
+  1. The whole tree: only the 25 prophets.
+  2. Close family: their parents, wives and children, and Arabic names.
+  3. Everyone: the forefathers too.
+  4. Up close: a short description under each name. One more step opens the story.
 - Prophets are large bright stars with names always visible when near. Family members and forefathers are smaller stars, with names appearing as you get closer.
 - Muhammad ﷺ is the brightest light, at the end of the journey.
 - Background stars are decoration, clearly dimmer, and cannot be clicked.
 
 ### Moving around
 
-- Scroll or swipe travels down a set path through time. This is the default, so nobody has to steer.
-- Drag looks around, within limits. Pinch, or the + and - buttons, moves closer or further.
+- Scroll, pinch, or the + and - buttons move closer or further. Drag or swipe moves across the tree.
 - Clicking a star flies to it and opens its story. Zooming right up to a star does the same.
 - Closing the story returns to where the visitor was.
-- The time rail, search and a "back to the path" button are always available.
+- The time rail, search and a "whole tree" button are always available.
 - "Light the path" makes a person's line back to Adam (AS) glow.
 - "Next" and "previous" in each story give a guided journey through the 25 prophets.
 
